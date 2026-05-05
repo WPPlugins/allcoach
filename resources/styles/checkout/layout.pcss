@@ -1,0 +1,26 @@
+/* ── Title ── */
+.ac-page-title {
+	max-width: 860px;
+	margin: 0 auto var(--space-4);
+	padding: var(--space-8) var(--space-5) 0;
+	font-size: var(--text-xl);
+	font-weight: var(--weight-semibold);
+	color: var(--ac-text);
+}
+
+/* ── Layout ── */
+.ac-layout {
+	max-width: 860px;
+	margin: 0 auto;
+	padding: 0 var(--space-5) var(--space-12);
+
+	> form {
+		display: grid;
+		grid-template-columns: 1fr 300px;
+		gap: var(--space-5);
+
+		@media (--below-md) {
+			grid-template-columns: 1fr;
+		}
+	}
+}

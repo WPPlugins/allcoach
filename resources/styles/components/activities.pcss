@@ -1,0 +1,371 @@
+/* ─────────────── ACTIVITY VIEW ─────────────── */
+
+/* Progress header */
+.ac-act-progress-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-3);
+	margin-block-end: var(--space-4);
+}
+
+.ac-act-progress-text {
+	font-size: var(--text-sm);
+	color: var(--ac-text-muted);
+	margin-block-end: var(--space-1);
+}
+
+/* ─── Rendered content typography ───
+ * Matches editor: prose-lg (1.125rem / 1.7778 lh) + flex gap-2 (0.5rem) spacing
+ * Raw rem values used — Tailwind's --text-2xl/3xl not available as CSS vars here.
+ * ─────────────────────────────────── */
+.ac-act-text {
+	font-size: var(--text-sm);
+	color: var(--ac-text);
+	margin-bottom: 0;
+
+	&:last-child {
+		margin-block-end: 0;
+	}
+
+	&:empty::before {
+		content: '\00a0';
+	}
+}
+
+/* Heading scale mirrors prose-lg — sizes/weights match TipTap editor output */
+.ac-act-heading {
+	color: var(--ac-text);
+	margin-block-start: 0;
+	margin-bottom: 0;
+
+	&--1 {
+		font-size: 2.25rem;
+		font-weight: 800;
+	}
+	&--2 {
+		font-size: 1.5rem;
+		font-weight: 700;
+	}
+	&--3 {
+		font-size: 1.25rem;
+		font-weight: 600;
+	}
+}
+
+/* List padding matches prose-lg (1.625em) */
+.ac-act-list {
+	margin-block-end: 0.5rem;
+	padding-inline-start: 1.625em;
+
+	&--unordered {
+		list-style-type: disc;
+	}
+	&--ordered {
+		list-style-type: decimal;
+	}
+}
+
+.ac-act-list__item {
+	color: var(--ac-text);
+	margin-bottom: 6px;
+
+	&:last-child {
+		margin-block-end: 0;
+	}
+}
+
+/* Blockquote — 4px primary border, matches editor prose override in admin.pcss */
+.ac-act-blockquote {
+	border-inline-start: 4px solid var(--ac-primary);
+	margin-block: 0.5rem;
+	padding: 0.4em 1em;
+	font-size: 1.125rem;
+	font-weight: 500;
+	font-style: italic;
+	color: var(--ac-text-muted);
+	background: var(--ac-primary-light);
+	border-radius: 0 var(--ac-radius) var(--ac-radius) 0;
+}
+
+.ac-act-hr {
+	border: none;
+	border-block-start: 1.5px solid var(--ac-border-light);
+	margin-block: 0.5rem;
+}
+
+.ac-act-block__label {
+	font-size: var(--text-base);
+	font-weight: var(--weight-medium);
+	color: var(--ac-text);
+	margin-block-end: var(--space-2);
+}
+
+/* Validation error message */
+.ac-act-field-error {
+	display: block;
+	font-size: var(--text-xs);
+	color: var(--ac-error);
+	margin-block-start: var(--space-1);
+}
+
+/* Invalid state for inputs / textareas / file inputs */
+.ac-act-field.is-invalid,
+.ac-act-file-input.is-invalid {
+	border-color: var(--ac-error);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac-error) 15%, transparent);
+}
+
+/* Text / input fields */
+.ac-act-field {
+	width: 100%;
+	padding: 7px 10px;
+	font-size: var(--text-base);
+	border: 1px solid var(--ac-border);
+	border-radius: var(--ac-radius);
+	outline: none;
+	font-family: inherit;
+	color: var(--ac-text);
+	background: var(--ac-white);
+	transition:
+		border-color var(--duration-fast) var(--ease-out),
+		box-shadow var(--duration-fast) var(--ease-out);
+	resize: vertical;
+
+	&:focus {
+		border-color: var(--ac-primary);
+		box-shadow: 0 0 0 2px var(--ac-primary-mid);
+	}
+
+	&:disabled {
+		background: var(--ac-bg);
+		color: var(--ac-text-muted);
+		cursor: not-allowed;
+		opacity: 0.85;
+	}
+}
+
+/* Radio / checkbox option rows */
+.ac-act-option {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 7px 11px;
+	border: 1px solid var(--ac-border);
+	border-radius: var(--ac-radius);
+	cursor: pointer;
+	font-size: var(--text-base);
+	color: var(--ac-text-secondary);
+	margin-block-end: var(--space-1);
+	transition:
+		background var(--duration-fast) var(--ease-out),
+		border-color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		background: var(--ac-bg);
+	}
+
+	& input {
+		accent-color: var(--ac-primary);
+		flex-shrink: 0;
+	}
+}
+
+/* Display-only block types */
+.ac-act-divider {
+	border: none;
+	border-block-start: 1.5px solid var(--ac-border-light);
+	margin-block: var(--space-4);
+}
+
+.ac-act-quote {
+	border-inline-start: 3px solid var(--ac-primary);
+	margin-block: var(--space-2);
+	padding: calc(var(--space-1) + 2px) var(--space-3);
+	font-size: var(--text-base);
+	color: var(--ac-text-muted);
+	font-style: italic;
+	background: var(--ac-primary-light);
+	border-radius: 0 var(--ac-radius) var(--ac-radius) 0;
+}
+
+.ac-act-callout {
+	background: #fffbeb;
+	border: 1px solid #fde68a;
+	border-radius: var(--ac-radius);
+	padding: calc(var(--space-1) + 2px) var(--space-4);
+	margin-block: var(--space-2);
+	font-size: var(--text-base);
+	color: #92400e;
+}
+
+/* ─── Status pill dropdown ─── */
+.ac-status-wrap {
+	position: relative;
+	flex-shrink: 0;
+}
+
+.ac-status-menu {
+	position: absolute;
+	inset-inline-end: 0;
+	top: calc(100% + 6px);
+	background: var(--ac-white);
+	border: 1px solid var(--ac-border);
+	border-radius: var(--ac-radius);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+	z-index: 50;
+	min-inline-size: 145px;
+	padding: 4px;
+	display: none;
+
+	&.is-open {
+		display: block;
+	}
+
+	&__item {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		padding: 7px 10px;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		color: var(--ac-text-secondary);
+		background: none;
+		border: none;
+		cursor: pointer;
+		border-radius: 6px;
+		font-family: inherit;
+		text-align: start;
+		gap: 7px;
+
+		&:hover {
+			background: var(--ac-bg);
+		}
+	}
+
+	&__dot {
+		inline-size: 7px;
+		block-size: 7px;
+		border-radius: 50%;
+		flex-shrink: 0;
+	}
+}
+
+/* ─── File upload field ─── */
+.ac-act-file-input {
+	display: block;
+	width: 100%;
+	padding: 7px 10px;
+	font-size: var(--text-sm);
+	color: var(--ac-text-secondary);
+	border: 1.5px dashed var(--ac-border);
+	border-radius: var(--ac-radius);
+	cursor: pointer;
+	transition: border-color var(--duration-fast) var(--ease-out);
+
+	&:hover {
+		border-color: var(--ac-primary);
+	}
+}
+
+.ac-act-file-link {
+	font-size: var(--text-sm);
+	color: var(--ac-primary);
+	text-decoration: underline;
+	word-break: break-all;
+}
+
+.ac-act-file-empty {
+	font-size: var(--text-sm);
+	color: var(--ac-text-muted);
+}
+
+/* ─── Media fields (image / video / audio) ─── */
+.ac-act-media-img,
+.ac-act-media-video,
+.ac-act-media-audio {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.ac-act-media-img {
+	height: auto;
+	border-radius: var(--ac-radius);
+	border: 1px solid var(--ac-border-light);
+	background: var(--ac-bg);
+}
+
+.ac-act-media-video {
+	height: auto;
+	border-radius: var(--ac-radius);
+	border: 1px solid var(--ac-border-light);
+	background: #000;
+}
+
+.ac-act-media-audio {
+	accent-color: var(--ac-primary);
+}
+
+.ac-act-media-caption {
+	font-size: var(--text-xs);
+	color: var(--ac-text-muted);
+	margin-block-start: var(--space-1);
+	text-align: center;
+}
+
+/* ─── Submit footer ─── */
+.ac-act-footer {
+	padding-block-start: var(--space-3);
+	border-block-start: 0.5px solid var(--ac-border);
+	margin-block-start: var(--space-2);
+}
+
+/* ─── Prev / Next navigation ─── */
+.ac-act-nav {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-block-start: var(--space-3);
+}
+
+.ac-act-nav__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	position: relative;
+}
+
+.ac-act-nav__tooltip {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	background: var(--ac-text);
+	color: var(--ac-white);
+	font-size: var(--text-xs);
+	padding: 4px 8px;
+	border-radius: 5px;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--duration-fast) var(--ease-out);
+	z-index: 10;
+
+	.ac-act-nav__btn:hover & {
+		opacity: 1;
+	}
+}
+
+.ac-act-nav__btn--prev .ac-act-nav__tooltip {
+	inset-inline-start: 0;
+}
+
+.ac-act-nav__btn--next .ac-act-nav__tooltip {
+	inset-inline-end: 0;
+}
+
+[id='ac-act-form'] {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}

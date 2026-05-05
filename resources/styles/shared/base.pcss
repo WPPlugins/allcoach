@@ -1,0 +1,28 @@
+/* styles/base.css */
+
+.ac-root {
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	color: var(--ac-text);
+	line-height: var(--leading-normal);
+	max-width: 100%;
+	width: 100%;
+
+	/* Cascade a box-sizing reset scoped to this root — no global pollution */
+	& *,
+	& *::before,
+	& *::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	* {
+		line-height: normal;
+	}
+
+	/* Smooth font rendering */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}

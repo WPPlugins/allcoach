@@ -1,0 +1,57 @@
+/* ── Card ── */
+.ac-card {
+	background: var(--ac-white);
+	border: 1px solid var(--ac-border);
+	border-radius: var(--ac-radius);
+	overflow: hidden;
+
+	&--padded {
+		padding: 0.9rem 1.1rem;
+		border-radius: var(--ac-radius-lg);
+		border-width: 0.5px;
+	}
+
+	&--sticky {
+		position: sticky;
+		top: var(--space-5);
+	}
+
+	&__title {
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium);
+		color: var(--ac-text-muted);
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wider);
+		margin-block-end: calc(var(--space-2) + 2px);
+	}
+
+	&__head {
+		padding: calc(var(--space-3) + 2px) var(--space-5);
+		border-bottom: 1px solid var(--ac-border-light);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+
+		& h2 {
+			font-size: var(--text-base);
+			font-weight: var(--weight-semibold);
+			color: var(--ac-text);
+			margin: 0;
+		}
+	}
+
+	&__head-left {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	&__body {
+		padding: var(--space-5);
+	}
+}
+
+.ac-section-gap {
+	margin-top: var(--space-4);
+}
