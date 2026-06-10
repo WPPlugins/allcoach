@@ -4,7 +4,7 @@ Tags: coaching, coach booking, client management, appointments, scheduling
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -154,6 +154,9 @@ To provide certain features, AllCoach connects to the following external service
 These services are only contacted when the corresponding feature is enabled and configured. AllCoach itself does not collect or transmit any personal data to external servers.
 
 == Changelog ==
+
+= 1.0.1 - 06-10-2026 =
+* Fix - Client portal sub-pages (Programs, Appointments, and Profile) now route correctly.
 
 = 1.0.0 - 06-04-2026 =
 * Initial release.

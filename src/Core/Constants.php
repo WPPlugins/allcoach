@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Constants {
 
-	public const VERSION         = '1.0.0';
+	public const VERSION         = '1.0.1';
 	public const TEXT_DOMAIN     = 'allcoach';
 	public const MIN_PHP_VERSION = '8.0';
 	public const MIN_WP_VERSION  = '6.5';

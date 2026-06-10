@@ -21,6 +21,8 @@ use AllCoach\Modules\Demo\DemoClientManager;
 use AllCoach\Support\AssetManager;
 use AllCoach\Support\TemplateLoader;
 use AllCoach\Traits\Hooks;
+use AllCoach\Frontend\Router\Router as CoreRouter;
+use AllCoach\Frontend\Router\RouteGroup;
 use DI\ContainerBuilder;
 
 class FrontendServiceProvider implements ServiceProvider {
@@ -37,7 +39,6 @@ class FrontendServiceProvider implements ServiceProvider {
 	public function __construct(
 		private readonly Container $container,
 		private readonly AssetManager $assetManager,
-		private readonly Router $router,
 		private readonly TemplateLoader $templateLoader,
 		private readonly CartManager $cartManager,
 		private readonly SettingsManager $settingsManager,
@@ -49,12 +50,12 @@ class FrontendServiceProvider implements ServiceProvider {
 	public function register( ContainerBuilder $builder ): void {}
 
 	public function boot(): void {
-		$this->router->register();
+		$this->registerRoutes();
+		CoreRouter::instance()->boot( dispatch: false );
 
 		$this->addAction( 'init', [ $this, 'registerShortcodes' ] );
 		$this->addAction( 'template_redirect', [ $this, 'handleAddToCart' ] );
 		$this->addAction( 'allcoach:enqueue-assets:frontend', [ $this, 'enqueueAssets' ] );
-		$this->addFilter( 'document_title_parts', [ $this, 'filterPageTitle' ] );
 		$this->addAction( 'wp_head', [ $this, 'noIndex' ] );
 		$this->addAction(
 			'wp_footer',
@@ -69,6 +70,32 @@ class FrontendServiceProvider implements ServiceProvider {
 		$this->addFilter(
 			'language_attributes',
 			fn ( $output ) => $output . ' class="AllCoach"'
+		);
+	}
+
+	private function registerRoutes(): void {
+		CoreRouter::instance()->group(
+			'account',
+			function ( RouteGroup $group ): void {
+				$group->index( fn() => null )
+					->name( 'account' )
+					->title( fn() => __( 'My Account', 'allcoach' ) );
+
+				$group->route( 'programs', fn() => null )
+					->name( 'account.programs' )
+					->params( 'resource_id', 'page', 'category', 'search', 'status' )
+					->title( fn() => __( 'My Programs', 'allcoach' ) );
+
+				$group->route( 'appointments', fn() => null )
+					->name( 'account.appointments' )
+					->params( 'page', 'book', 'date', 'provider', 'status' )
+					->title( fn() => __( 'My Appointments', 'allcoach' ) );
+
+				$group->route( 'profile', fn() => null )
+					->name( 'account.profile' )
+					->params( 'tab', 'saved' )
+					->title( fn() => __( 'My Profile', 'allcoach' ) );
+			}
 		);
 	}
 
@@ -322,33 +349,6 @@ class FrontendServiceProvider implements ServiceProvider {
 		);
 
 		$this->doAction( 'allcoach:account:enqueue_assets' );
-	}
-
-	/**
-	 * @param array<string, string> $titleParts
-	 * @return array<string, string>
-	 */
-	public function filterPageTitle( array $titleParts ): array {
-		if ( ! AccountPages::isAccountPage() ) {
-			return $titleParts;
-		}
-
-		$endpoint = Router::getCurrentEndpoint();
-		$titles   = $this->applyFilters(
-			'allcoach:account:page_titles',
-			[
-				''         => __( 'My Account', 'allcoach' ),
-				'programs' => __( 'My Programs', 'allcoach' ),
-				'sessions' => __( 'My Sessions', 'allcoach' ),
-				'profile'  => __( 'My Profile', 'allcoach' ),
-			]
-		);
-
-		if ( isset( $titles[ $endpoint ] ) ) {
-			$titleParts['title'] = $titles[ $endpoint ];
-		}
-
-		return $titleParts;
 	}
 
 	public function noIndex(): void {
