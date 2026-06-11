@@ -40,19 +40,6 @@ class AuthController extends BaseController {
 		);
 	}
 
-	public function register(): void {
-		if ( is_user_logged_in() ) {
-			$this->redirect( Router::url() );
-		}
-
-		$this->render(
-			'auth/register.php',
-			[
-				'pageTitle' => __( 'Register', 'allcoach' ),
-			]
-		);
-	}
-
 	private function handleLogin(): string {
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_allcoach_nonce'] ?? '' ) ), 'allcoach_login' ) ) {
 			return __( 'Security check failed. Please try again.', 'allcoach' );

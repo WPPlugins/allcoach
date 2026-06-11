@@ -4,7 +4,7 @@ Tags: coaching, coach booking, client management, appointments, scheduling
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -153,7 +153,23 @@ To provide certain features, AllCoach connects to the following external service
 
 These services are only contacted when the corresponding feature is enabled and configured. AllCoach itself does not collect or transmit any personal data to external servers.
 
+== Screenshots ==
+
+1. AllCoach Programs – Admin dashboard showing the list of coaching programs.
+2. Program Activities – Activity management screen for a selected program.
+3. Activity Builder – Interface for creating and configuring program activities.
+4. Availability Settings – Configure coach availability, schedules, and booking slots.
+5. Payment Settings – Payment gateway and pricing configuration options.
+6. Client Portal Dashboard – Overview dashboard for clients with upcoming sessions and activity.
+7. Client Portal Appointments – Client view of scheduled and past appointments.
+8. Booking Calendar – Calendar step of the client appointment booking process.
+9. Time Selector – Available time slot selection during booking.
+10. Booking Confirmation – Successful appointment booking confirmation screen.
+
 == Changelog ==
+
+= 1.0.2 - 06-11-2026 =
+* Enhancement - Security hardening.
 
 = 1.0.1 - 06-10-2026 =
 * Fix - Client portal sub-pages (Programs, Appointments, and Profile) now route correctly.

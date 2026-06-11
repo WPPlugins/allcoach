@@ -5,7 +5,7 @@
  * Description: The all-in-one coaching management plugin. Manage programs, clients, appointments, and orders — all from your WordPress dashboard.
  * Author: ThemeGrill
  * Author URI: https://themegrill.com
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Text Domain: allcoach
