@@ -1,14 +1,14 @@
-=== AllCoach - Coaching Management & Scheduling ===
+=== AllCoach – Coaching Management & Appointment Scheduling ===
 Contributors: Themegrill
 Tags: coaching, coach booking, client management, appointments, scheduling
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-All-in-one coaching plugin to sell programs, manage clients, book sessions, and automate notifications from WordPress.
+All-in-one coaching plugin to sell programs, manage clients, book sessions, track progress and automate notifications from WordPress.
 
 == Description ==
 
@@ -17,6 +17,8 @@ All-in-one coaching plugin to sell programs, manage clients, book sessions, and 
 AllCoach is a complete coaching business management plugin for WordPress. Sell coaching programs, deliver interactive client activities, schedule one-on-one sessions, and send automated notifications — all from a single dashboard.
 
 Whether you are a personal trainer, life coach, nutritionist, business coach, or tutor, AllCoach gives you everything you need to run your practice without stitching together separate tools.
+
+[youtube https://youtu.be/3D8QzFtTK88?si=CcwJKQp5XyTZJOlG]
 
 ### Why Choose AllCoach?
 
@@ -167,6 +169,9 @@ These services are only contacted when the corresponding feature is enabled and 
 10. Booking Confirmation – Successful appointment booking confirmation screen.
 
 == Changelog ==
+
+= 1.0.3 - 06-11-2026 =
+Fix - Resolved an issue where some component styles were not applied due to incorrectly compiled nested CSS selectors.
 
 = 1.0.2 - 06-11-2026 =
 * Enhancement - Security hardening.

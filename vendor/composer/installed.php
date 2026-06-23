@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'allcoach/allcoach',
-        'pretty_version' => '1.0.2',
-        'version' => '1.0.2.0',
-        'reference' => 'cf9e4d1b2eb9616df0b10fce95849e112041aa46',
+        'pretty_version' => '1.0.3',
+        'version' => '1.0.3.0',
+        'reference' => 'cacec04143390d8d5cb05ad7cb5af584028383c4',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'allcoach/allcoach' => array(
-            'pretty_version' => '1.0.2',
-            'version' => '1.0.2.0',
-            'reference' => 'cf9e4d1b2eb9616df0b10fce95849e112041aa46',
+            'pretty_version' => '1.0.3',
+            'version' => '1.0.3.0',
+            'reference' => 'cacec04143390d8d5cb05ad7cb5af584028383c4',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
