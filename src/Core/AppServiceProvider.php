@@ -12,11 +12,15 @@ use AllCoach\Core\Contracts\ServiceProviderInterface;
 use AllCoach\Core\Events\EventDispatcher;
 use AllCoach\Core\Events\EventHookBridge;
 use AllCoach\Core\Jobs\JobServiceProvider;
+use AllCoach\Core\Settings\SettingsManager;
+use AllCoach\Formbricks;
 use AllCoach\Frontend\AccountPages;
 use AllCoach\Frontend\FrontendServiceProvider;
 use AllCoach\Infrastructure\Google\GoogleIntegrationProvider;
 use AllCoach\Infrastructure\Mail\NotificationServiceProvider;
+use AllCoach\SDK;
 use AllCoach\Traits\Hooks;
+use AllCoach\UsageTracking;
 
 class AppServiceProvider implements ServiceProviderInterface {
 
@@ -93,8 +97,16 @@ class AppServiceProvider implements ServiceProviderInterface {
 	}
 
 	private function bootCore(): void {
+		new SDK();
+		new Formbricks( $this->container->get( SettingsManager::class ) );
+		new UsageTracking( $this->container->get( SettingsManager::class ) );
+
 		$this->container
 			->get( CoreServiceProvider::class )
+			->boot();
+
+		$this->container
+			->get( PrivacyServiceProvider::class )
 			->boot();
 
 		$this->container

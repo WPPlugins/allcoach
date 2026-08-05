@@ -118,6 +118,10 @@ endif;
 			<span id="ac-confirm-duration"></span>
 		</div>
 	</div>
+	<div class="ac-form-group" style="margin-top:14px">
+		<label class="ac-label" for="ac-book-message"><?php esc_html_e( 'Message for your coach (optional)', 'allcoach' ); ?></label>
+		<textarea class="ac-input ac-textarea" id="ac-book-message" name="notes" rows="2" placeholder="<?php esc_attr_e( 'Any message about this session…', 'allcoach' ); ?>"></textarea>
+	</div>
 	<div class="ac-book-actions">
 		<button type="button" class="ac-btn ac-btn--ghost ac-btn--sm" id="ac-book-back-time">
 			<?php esc_html_e( 'Back', 'allcoach' ); ?>

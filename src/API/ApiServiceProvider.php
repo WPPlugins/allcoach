@@ -25,6 +25,7 @@ use AllCoach\API\Controllers\V1\AuthController;
 use AllCoach\API\Controllers\V1\CartController;
 use AllCoach\API\Controllers\V1\LogsController;
 use AllCoach\API\Controllers\V1\DemoController;
+use AllCoach\API\Controllers\V1\PayPalWebhookController;
 use AllCoach\Core\Container;
 use AllCoach\Core\ServiceProvider;
 use AllCoach\Traits\Hooks;
@@ -66,6 +67,16 @@ class ApiServiceProvider implements ServiceProvider {
 			LogsController::class,
 			DemoController::class,
 		];
+
+		/**
+		 * Allow add-ons/modules to register REST controllers without editing this
+		 * file. An enabled addon appends its controller class in boot() (which
+		 * runs before rest_api_init). Each entry must be resolvable from the
+		 * container (bound in config/services.php).
+		 *
+		 * @param array<int, class-string> $controllers
+		 */
+		$controllers = $this->applyFilters( 'allcoach:rest:controllers', $controllers );
 
 		foreach ( $controllers as $class ) {
 			if ( $this->container->has( $class ) ) {

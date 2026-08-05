@@ -34,7 +34,11 @@ final class OrderView {
 
 	public static function fromRow( OrderRow $row ): self {
 		$orderStatus   = OrderStatus::fromString( $row->orderStatus );
-		$paymentStatus = $orderStatus->isPaid() ? 'paid' : ( $orderStatus->isFailed() ? 'failed' : 'pending' );
+		$paymentStatus = self::resolvePaymentStatus(
+			$orderStatus,
+			$row->paymentMethod,
+			$row->paymentReference
+		);
 
 		if ( $orderStatus->isPaid() ) {
 			$status = 'confirmed';
@@ -54,7 +58,7 @@ final class OrderView {
 			paymentStatus: $paymentStatus,
 			amount: $row->total,
 			currency: $row->currency,
-			transactionId: $row->paymentReference,
+			transactionId: self::displayPaymentReference( $row->paymentReference ),
 			paidAt: $orderStatus->isPaid() ? $row->updatedAt : null,
 			createdAt: $row->createdAt,
 			updatedAt: $row->updatedAt,
@@ -64,9 +68,13 @@ final class OrderView {
 		);
 	}
 
-	public static function fromOrder( Order $order, Enrollment $enrollment ): self {
+	public static function fromOrder( Order $order, Enrollment $enrollment, ?string $clientName = null, ?string $programTitle = null ): self {
 		$orderStatus   = $order->getStatus();
-		$paymentStatus = $orderStatus->isPaid() ? 'paid' : ( $orderStatus->isFailed() ? 'failed' : 'pending' );
+		$paymentStatus = self::resolvePaymentStatus(
+			$orderStatus,
+			$order->getPaymentMethod(),
+			$order->getPaymentReference()
+		);
 
 		if ( $orderStatus->isPaid() ) {
 			$status = 'confirmed';
@@ -86,11 +94,13 @@ final class OrderView {
 			paymentStatus: $paymentStatus,
 			amount: $order->getTotal(),
 			currency: $order->getCurrency(),
-			transactionId: $order->getPaymentReference(),
+			transactionId: self::displayPaymentReference( $order->getPaymentReference() ),
 			paidAt: $orderStatus->isPaid() ? $order->getUpdatedAt()?->format( 'Y-m-d H:i:s' ) : null,
 			createdAt: $order->getCreatedAt()->format( 'Y-m-d H:i:s' ),
 			updatedAt: $order->getUpdatedAt()?->format( 'Y-m-d H:i:s' ),
 			notes: $order->getNotes(),
+			clientName: $clientName,
+			programTitle: $programTitle,
 		);
 	}
 
@@ -111,5 +121,31 @@ final class OrderView {
 			'created_at'     => $this->createdAt,
 			'updated_at'     => $this->updatedAt,
 		];
+	}
+
+	private static function resolvePaymentStatus( OrderStatus $orderStatus, string $paymentMethod, ?string $paymentReference ): string {
+		if ( $orderStatus->isPaid() ) {
+			return 'paid';
+		}
+
+		if ( $orderStatus->isFailed() ) {
+			return 'failed';
+		}
+
+		if ( $paymentMethod === 'paypal' && str_starts_with( (string) $paymentReference, 'AUTH:' ) ) {
+			return 'authorized';
+		}
+
+		return 'pending';
+	}
+
+	private static function displayPaymentReference( ?string $paymentReference ): ?string {
+		if ( $paymentReference === null ) {
+			return null;
+		}
+
+		return str_starts_with( $paymentReference, 'AUTH:' )
+			? substr( $paymentReference, 5 )
+			: $paymentReference;
 	}
 }

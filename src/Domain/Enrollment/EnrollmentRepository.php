@@ -37,4 +37,11 @@ interface EnrollmentRepository {
 	public function hasActiveEnrollment( int $userId, int $programId ): bool;
 
 	public function delete( int $id ): bool;
+
+	/**
+	 * Delete all enrollments belonging to a user.
+	 *
+	 * @return int Number of enrollments deleted.
+	 */
+	public function deleteByUser( int $userId ): int;
 }

@@ -87,7 +87,7 @@ $allFullyBooked       = $hasPrograms && empty( $bookableEnrollments );
 		</span>
 		<h2><?php esc_html_e( 'Select a program', 'allcoach' ); ?></h2>
 	</div>
-	<p style="font-size:13px;color:var(--ac-text-muted);margin-bottom:1rem"><?php esc_html_e( 'Which program would you like to book an appointment for?', 'allcoach' ); ?></p>
+	<p style="font-size:var(--text-base);color:var(--ac-text-muted);margin-bottom:1rem"><?php esc_html_e( 'Which program would you like to book an appointment for?', 'allcoach' ); ?></p>
 	<div class="ac-card" style="padding:0 1.1rem">
 		<?php
 		foreach ( $confirmedEnrollments as $enrollment ) :
@@ -111,17 +111,17 @@ $allFullyBooked       = $hasPrograms && empty( $bookableEnrollments );
 			?>
 			<?php if ( $isFullyBooked ) : ?>
 				<div class="ac-appt-row" style="opacity:.5;cursor:default">
-					<div style="flex:1;min-width:0">
-						<div style="font-size:13px;font-weight:500;color:var(--ac-text)"><?php echo esc_html( $enrollment->programTitle ?? __( 'Program', 'allcoach' ) ); ?></div>
-						<div style="font-size:12px;color:var(--ac-text-muted);margin-top:2px"><?php echo esc_html( $meta ); ?></div>
+					<div class="ac-appt-info">
+						<div class="ac-appt-info__title"><?php echo esc_html( $enrollment->programTitle ?? __( 'Program', 'allcoach' ) ); ?></div>
+						<div class="ac-appt-info__meta"><?php echo esc_html( $meta ); ?></div>
 					</div>
-					<span class="ac-pill ac-pill--completed" style="font-size:11px"><?php esc_html_e( 'All booked', 'allcoach' ); ?></span>
+					<span class="ac-pill ac-pill--completed"><?php esc_html_e( 'All booked', 'allcoach' ); ?></span>
 				</div>
 			<?php else : ?>
 				<a href="<?php echo esc_url( $bookUrl ); ?>" class="ac-appt-row" style="text-decoration:none;color:inherit;cursor:pointer">
-					<div style="flex:1;min-width:0">
-						<div style="font-size:13px;font-weight:500;color:var(--ac-text)"><?php echo esc_html( $enrollment->programTitle ?? __( 'Program', 'allcoach' ) ); ?></div>
-						<div style="font-size:12px;color:var(--ac-text-muted);margin-top:2px"><?php echo esc_html( $meta ); ?></div>
+					<div class="ac-appt-info">
+						<div class="ac-appt-info__title"><?php echo esc_html( $enrollment->programTitle ?? __( 'Program', 'allcoach' ) ); ?></div>
+						<div class="ac-appt-info__meta"><?php echo esc_html( $meta ); ?></div>
 					</div>
 					<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;opacity:.4"><path d="M9 18l6-6-6-6"/></svg>
 				</a>
@@ -202,8 +202,10 @@ $templateLoader->loadTemplate(
 			$isExpired     = $isPast && ! $isCompleted && ! $isCancelled;
 			$programTitle  = $programTitles[ $booking->getProgramId() ] ?? __( 'Session', 'allcoach' );
 			$timeLabel     = $scheduledDate->format( 'D' ) . ', ' . $startTime->format( 'g:i A' ) . ' · ' . $durationMins . ' min';
-			if ( $booking->getMeetingUrl() ) {
+			if ( $booking->getMeetingType()->isGoogleMeet() && $booking->getMeetingUrl() ) {
 				$timeLabel .= ' · ' . __( 'Google Meet', 'allcoach' );
+			} elseif ( $booking->getMeetingType()->isFaceToFace() ) {
+				$timeLabel .= ' · ' . __( 'In-person', 'allcoach' );
 			}
 			?>
 			<div class="ac-appt-row">
@@ -227,6 +229,8 @@ $templateLoader->loadTemplate(
 						<span class="ac-pill ac-pill--cancelled"><?php esc_html_e( 'Cancelled', 'allcoach' ); ?></span>
 					<?php elseif ( $isExpired ) : ?>
 						<span class="ac-pill ac-pill--expired"><?php esc_html_e( 'Expired', 'allcoach' ); ?></span>
+					<?php elseif ( $isToday && $booking->getMeetingType()->isFaceToFace() ) : ?>
+						<span class="ac-appt-info__meta ac-appt-info__meta--location"><?php echo esc_html( $booking->getLocation() ?? '' ); ?></span>
 					<?php elseif ( $isToday && $booking->getMeetingUrl() ) : ?>
 						<a href="<?php echo esc_url( $booking->getMeetingUrl() ); ?>" class="ac-btn ac-btn--primary ac-btn--sm" target="_blank" rel="noopener">
 							<?php esc_html_e( 'Join call', 'allcoach' ); ?>
@@ -236,6 +240,15 @@ $templateLoader->loadTemplate(
 					<?php endif; ?>
 				</div>
 			</div>
+			<?php
+			/**
+			 * Fires after each appointment row on the sessions list, so add-ons
+			 * can append per-appointment markup without editing this template.
+			 *
+			 * @param \AllCoach\Domain\Booking\SessionBooking $booking Current booking.
+			 */
+			do_action( 'allcoach:sessions:after_booking_row', $booking );
+			?>
 		<?php endforeach; ?>
 	</div>
 

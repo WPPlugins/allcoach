@@ -88,6 +88,12 @@ class Router {
 				'index.php?pagename=' . $basePath . '&' . self::QUERY_VAR . '=' . rawurlencode( $subPath ),
 				'top'
 			);
+
+			add_rewrite_rule(
+				'^' . $basePath . '/' . $subPath . '/page/([0-9]+)/?$',
+				'index.php?pagename=' . $basePath . '&' . self::QUERY_VAR . '=' . rawurlencode( $subPath ) . '&paged=$matches[1]',
+				'top'
+			);
 		}
 	}
 
@@ -113,7 +119,8 @@ class Router {
 				continue;
 			}
 
-			if ( ! isset( $cached[ '^' . $basePath . '/' . $subPath . '/?$' ] ) ) {
+			if ( ! isset( $cached[ '^' . $basePath . '/' . $subPath . '/?$' ] )
+				|| ! isset( $cached[ '^' . $basePath . '/' . $subPath . '/page/([0-9]+)/?$' ] ) ) {
 				flush_rewrite_rules();
 				return;
 			}

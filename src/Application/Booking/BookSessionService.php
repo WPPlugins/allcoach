@@ -49,6 +49,8 @@ class BookSessionService {
 			->through( $this->validationPipes() )
 			->thenReturn();
 
+		$meetingType = $ctx->program->getMeetingType();
+
 		$sessionBooking = new SessionBooking(
 			enrollmentId: $ctx->dto->enrollmentId,
 			clientId: $ctx->enrollment->getUserId(),
@@ -60,7 +62,13 @@ class BookSessionService {
 			sessionNumber: $ctx->scheduledCount + 1,
 			notes: $dto->notes,
 			timezone: $ctx->coachTimezone,
+			meetingType: $meetingType,
+			location: $meetingType->isFaceToFace() ? $ctx->program->getMeetingLocation() : null,
 		);
+
+		if ( $meetingType->isCustomUrl() ) {
+			$sessionBooking->setMeetingUrl( $ctx->program->getCustomMeetingUrl() );
+		}
 
 		$sessionBooking = $this->sessionBookingRepository->save( $sessionBooking );
 
@@ -88,6 +96,12 @@ class BookSessionService {
 		}
 
 		if ( ! $enrollment->isActive() ) {
+			throw ValidationException::withErrors(
+				[ 'booking' => esc_html__( 'This booking is not active.', 'allcoach' ) ]
+			);
+		}
+
+		if ( ! $this->enrollmentRepository->isOrderPaid( $dto->enrollmentId ) ) {
 			throw ValidationException::withErrors(
 				[ 'booking' => esc_html__( 'This booking is not active.', 'allcoach' ) ]
 			);

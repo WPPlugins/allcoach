@@ -29,4 +29,6 @@ interface ClientRepository {
 	public function count(): int;
 
 	public function countWithFilter( ClientFilter $filter ): int;
+
+	public function countRegisteredSince( \DateTimeInterface $since ): int;
 }

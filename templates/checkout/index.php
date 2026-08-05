@@ -16,6 +16,9 @@
  * @var string                                  $checkoutEndpoint REST API checkout endpoint.
  * @var string                                  $guestEndpoint  REST API guest checkout endpoint.
  * @var string                                  $programsUrl    URL to browse programs.
+ * @var bool                                    $consentRequired Whether the privacy consent checkbox is required.
+ * @var string                                  $consentLabel   Consent checkbox label HTML (with privacy policy link).
+ * @var \AllCoach\Application\Order\OrderView|null $pendingOrder Client's own pending PayPal order for this program, if any.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -39,6 +42,15 @@ defined( 'ABSPATH' ) || exit;
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
 					<span id="ac-checkout-error-text"></span>
 				</div>
+				<?php if ( $pendingOrder ) : ?>
+					<div class="ac-alert ac-alert--warning ac-alert--action" id="ac-pending-order-banner" data-order-id="<?php echo esc_attr( (string) $pendingOrder->id ); ?>" style="margin-bottom: var(--space-2);">
+						<div class="ac-alert__content">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+							<span><?php esc_html_e( 'You have a payment in progress for this program.', 'allcoach' ); ?></span>
+						</div>
+						<button type="button" class="ac-alert__btn" id="ac-discard-pending-order"><?php esc_html_e( 'Discard and start over', 'allcoach' ); ?></button>
+					</div>
+				<?php endif; ?>
 				<form id="ac-checkout-form" novalidate>
 					<div class="ac-main">
 						<?php if ( ! $isLoggedIn ) : ?>
@@ -124,8 +136,21 @@ defined( 'ABSPATH' ) || exit;
 							</div>
 						<?php endif; ?>
 
+						<?php
+						/**
+						 * Fires between the "Your information" and "Payment method"
+						 * cards on checkout. Addons (e.g. Pro Contracts) render an
+						 * extra required step here, such as a contract-signing card.
+						 *
+						 * @param \AllCoach\Domain\Program\Program $program    Program being purchased.
+						 * @param bool                             $isLoggedIn Whether the buyer is logged in.
+						 */
+						do_action( 'allcoach:checkout:before_payment', $program, $isLoggedIn );
+						?>
+
+						<?php if ( ! $program->isFree() ) : ?>
 						<!-- PAYMENT METHOD -->
-						<?php $noPaymentMethods = empty( $paymentMethods ) && ! $program->isFree(); ?>
+						<?php $noPaymentMethods = empty( $paymentMethods ); ?>
 						<div class="ac-card ac-section-gap">
 							<div class="ac-card__head">
 								<div class="ac-card__head-left">
@@ -141,7 +166,7 @@ defined( 'ABSPATH' ) || exit;
 									</div>
 								<?php else : ?>
 									<?php foreach ( $paymentMethods as $index => $method ) : ?>
-										<div class="ac-payment">
+										<label class="ac-payment">
 											<div class="ac-payment__radio-row">
 												<input class="ac-payment__radio" type="radio" name="payment_method" value="<?php echo esc_attr( $method['id'] ); ?>" <?php checked( $index, 0 ); ?>>
 												<span class="ac-payment__title"><?php echo esc_html( $method['title'] ); ?></span>
@@ -149,11 +174,14 @@ defined( 'ABSPATH' ) || exit;
 											<?php if ( $method['description'] ) : ?>
 												<p class="ac-payment__desc"><?php echo esc_html( $method['description'] ); ?></p>
 											<?php endif; ?>
-										</div>
+										</label>
 									<?php endforeach; ?>
 								<?php endif; ?>
 							</div>
 						</div>
+						<?php else : ?>
+							<?php $noPaymentMethods = false; ?>
+						<?php endif; ?>
 
 					</div>
 					<div class="ac-sidebar">
@@ -193,10 +221,31 @@ defined( 'ABSPATH' ) || exit;
 									<span><?php echo esc_html( $currency . ' ' . number_format( $amount, 2 ) ); ?></span>
 								</div>
 
+								<?php if ( ! empty( $consentRequired ) ) : ?>
+									<div class="ac-consent" style="margin: var(--space-4) 0;">
+										<label class="ac-consent__label" for="ac-consent" style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);font-weight:var(--weight-semibold);line-height:1.5;color:var(--ac-text);cursor:pointer;">
+											<input type="checkbox" id="ac-consent" name="consent" value="1" style="margin:0;width:16px;height:16px;flex-shrink:0;cursor:pointer;accent-color:var(--ac-primary);">
+											<span class="ac-consent__text">
+												<?php
+												echo wp_kses(
+													$consentLabel ?? '',
+													[ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ]
+												);
+												?>
+											</span>
+										</label>
+										<span class="ac-field-error" data-field="consent" style="display:block;margin-left:24px;"></span>
+									</div>
+								<?php endif; ?>
+
 								<button type="submit" class="ac-btn-submit" id="ac-place-order" <?php disabled( $noPaymentMethods ); ?>>
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
 									<span id="ac-btn-text"><?php esc_html_e( 'Place Order', 'allcoach' ); ?></span>
 								</button>
+								<div class="ac-paypal-buttons" id="ac-paypal-buttons" style="display:none;"></div>
+								<p class="ac-paypal-note" id="ac-paypal-note" style="display:none;">
+									<?php esc_html_e( 'You will complete payment securely with PayPal.', 'allcoach' ); ?>
+								</p>
 
 								<?php if ( ! $isLoggedIn ) : ?>
 									<p class="ac-register-note">

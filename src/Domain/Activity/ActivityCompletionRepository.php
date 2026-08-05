@@ -29,4 +29,11 @@ interface ActivityCompletionRepository {
 	public function delete( int $id ): bool;
 
 	public function deleteByEnrollment( int $enrollmentId ): int;
+
+	/**
+	 * Delete all activity completions belonging to a client.
+	 *
+	 * @return int Number of completions deleted.
+	 */
+	public function deleteByClient( int $clientId ): int;
 }

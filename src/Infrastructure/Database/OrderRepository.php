@@ -232,6 +232,24 @@ class OrderRepository implements OrderRepositoryInterface {
 		return $wpdb->delete( $this->table, [ 'id' => $id ], [ '%d' ] ) !== false;
 	}
 
+	public function deleteByUser( int $userId ): int {
+		global $wpdb;
+
+		$itemsTable = $wpdb->prefix . 'allcoach_order_items';
+
+		// Remove order items belonging to this user's orders first, then the orders.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$itemsTable} WHERE order_id IN ( SELECT id FROM {$this->table} WHERE user_id = %d )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$userId
+			)
+		);
+
+		$result = $wpdb->delete( $this->table, [ 'user_id' => $userId ], [ '%d' ] );
+
+		return $result !== false ? $result : 0;
+	}
+
 	private function insert( Order $order ): Order {
 		global $wpdb;
 
@@ -248,10 +266,11 @@ class OrderRepository implements OrderRepositoryInterface {
 				'total'             => $order->getTotal(),
 				'payment_reference' => $order->getPaymentReference(),
 				'notes'             => $order->getNotes(),
+				'consent'           => $order->hasConsent() ? 1 : 0,
 				'created_at'        => $order->getCreatedAt()->format( 'Y-m-d H:i:s' ),
 				'updated_at'        => $order->getUpdatedAt()?->format( 'Y-m-d H:i:s' ),
 			],
-			[ '%d', '%s', '%s', '%s', '%f', '%f', '%f', '%f', '%s', '%s', '%s', '%s' ]
+			[ '%d', '%s', '%s', '%s', '%f', '%f', '%f', '%f', '%s', '%s', '%d', '%s', '%s' ]
 		);
 
 		if ( false === $result ) {
@@ -272,6 +291,7 @@ class OrderRepository implements OrderRepositoryInterface {
 			notes: $order->getNotes(),
 			createdAt: $order->getCreatedAt(),
 			updatedAt: $order->getUpdatedAt(),
+			consent: $order->hasConsent(),
 		);
 	}
 
@@ -312,6 +332,7 @@ class OrderRepository implements OrderRepositoryInterface {
 			notes: $row['notes'] ?? null,
 			createdAt: CarbonImmutable::parse( $row['created_at'] ),
 			updatedAt: ! empty( $row['updated_at'] ) ? CarbonImmutable::parse( $row['updated_at'] ) : null,
+			consent: ! array_key_exists( 'consent', $row ) || (bool) $row['consent'],
 		);
 	}
 }

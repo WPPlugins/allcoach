@@ -96,6 +96,7 @@ class CreateOrderService {
 					total: $amount,
 					paymentReference: null,
 					notes: $dto->notes,
+					consent: $dto->consent,
 				);
 				if ( $dto->status === 'confirmed' ) {
 					$order->markPaid();
@@ -143,6 +144,6 @@ class CreateOrderService {
 
 		$this->events->dispatch( new OrderCreated( $order, $enrollment ) );
 
-		return OrderView::fromOrder( $order, $enrollment );
+		return OrderView::fromOrder( $order, $enrollment, $client->getFirstName(), $program->getTitle() );
 	}
 }

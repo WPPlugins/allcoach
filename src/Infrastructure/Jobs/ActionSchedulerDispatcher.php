@@ -15,6 +15,11 @@ class ActionSchedulerDispatcher implements JobDispatcher {
 	private const GROUP = 'allcoach';
 
 	public function dispatch( string $jobClass, JobPayload $payload, int $delay = 0 ): int {
+		if ( 0 === $delay ) {
+			$this->runNow( $jobClass, $payload );
+			return 0;
+		}
+
 		return (int) as_schedule_single_action(
 			time() + $delay,
 			self::HOOK,
@@ -24,6 +29,11 @@ class ActionSchedulerDispatcher implements JobDispatcher {
 	}
 
 	public function dispatchUnique( string $jobClass, JobPayload $payload, int $delay = 0 ): int {
+		if ( 0 === $delay ) {
+			$this->runNow( $jobClass, $payload );
+			return 0;
+		}
+
 		return (int) as_schedule_single_action(
 			time() + $delay,
 			self::HOOK,
@@ -75,5 +85,9 @@ class ActionSchedulerDispatcher implements JobDispatcher {
 				'payload' => $payload->toArray(),
 			]
 		);
+	}
+
+	private function runNow( string $jobClass, JobPayload $payload ): void {
+		do_action( self::HOOK, $this->encode( $jobClass, $payload ) );
 	}
 }

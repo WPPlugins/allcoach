@@ -16,6 +16,8 @@ class SessionBooking extends Entity {
 	private ?CarbonImmutable $updatedAt = null;
 	private ?string $meetingUrl            = null;
 	private ?string $calendarEventId       = null;
+	private MeetingType $meetingType;
+	private ?string $location = null;
 
 	public function __construct(
 		private int $enrollmentId,
@@ -28,9 +30,13 @@ class SessionBooking extends Entity {
 		private int $sessionNumber,
 		private ?string $notes = null,
 		private string $timezone = '',
+		?MeetingType $meetingType = null,
+		?string $location = null,
 	) {
-		$this->status    = SessionBookingStatus::scheduled();
-		$this->createdAt = CarbonImmutable::now();
+		$this->status     = SessionBookingStatus::scheduled();
+		$this->createdAt  = CarbonImmutable::now();
+		$this->meetingType = $meetingType ?? MeetingType::googleMeet();
+		$this->location    = $location;
 	}
 
 	public function getEnrollmentId(): int {
@@ -142,8 +148,10 @@ class SessionBooking extends Entity {
 		CarbonImmutable $createdAt,
 		?CarbonImmutable $updatedAt,
 		string $timezone = '',
+		?MeetingType $meetingType = null,
+		?string $location = null,
 	): self {
-		$booking                  = new self( $enrollmentId, $clientId, $coachId, $programId, $scheduledDate, $startTime, $endTime, $sessionNumber, $notes, $timezone );
+		$booking                  = new self( $enrollmentId, $clientId, $coachId, $programId, $scheduledDate, $startTime, $endTime, $sessionNumber, $notes, $timezone, $meetingType, $location );
 		$booking->id              = $id;
 		$booking->status          = $status;
 		$booking->meetingUrl      = $meetingUrl;
@@ -169,6 +177,14 @@ class SessionBooking extends Entity {
 		$this->calendarEventId = $calendarEventId;
 	}
 
+	public function getMeetingType(): MeetingType {
+		return $this->meetingType;
+	}
+
+	public function getLocation(): ?string {
+		return $this->location;
+	}
+
 	private function touch(): void {
 		$this->updatedAt = CarbonImmutable::now();
 	}
@@ -189,6 +205,8 @@ class SessionBooking extends Entity {
 			'timezone'          => $this->timezone,
 			'meeting_url'       => $this->meetingUrl,
 			'calendar_event_id' => $this->calendarEventId,
+			'meeting_type'      => $this->meetingType->getValue(),
+			'location'          => $this->location,
 			'created_at'        => $this->createdAt->format( 'Y-m-d H:i:s' ),
 			'updated_at'        => $this->updatedAt?->format( 'Y-m-d H:i:s' ),
 		];

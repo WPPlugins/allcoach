@@ -6,6 +6,7 @@ namespace AllCoach\Infrastructure\Persistence;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Program\Program;
 use AllCoach\Domain\Program\ProgramDuration;
 use AllCoach\Domain\Program\ProgramFilter;
@@ -196,6 +197,9 @@ class ProgramRepository implements ProgramRepositoryInterface {
 			thumbnailId:    $program->getThumbnailId(),
 			createdAt:      CarbonImmutable::parse( $post->post_date ),
 			updatedAt:      null,
+			meetingType:       $program->getMeetingType(),
+			customMeetingUrl: $program->getCustomMeetingUrl(),
+			meetingLocation:  $program->getMeetingLocation(),
 		);
 		$this->saveMeta( $program );
 
@@ -234,6 +238,9 @@ class ProgramRepository implements ProgramRepositoryInterface {
 		update_post_meta( $id, '_program_is_active', $program->isActive() ? 1 : 0 );
 		update_post_meta( $id, '_program_coach_id', $program->getCoachId() ?? '' );
 		update_post_meta( $id, '_program_created_at', $program->getCreatedAt()->format( 'Y-m-d H:i:s' ) );
+		update_post_meta( $id, '_program_meeting_type', $program->getMeetingType()->getValue() );
+		update_post_meta( $id, '_program_custom_meeting_url', $program->getCustomMeetingUrl() ?? '' );
+		update_post_meta( $id, '_program_meeting_location', $program->getMeetingLocation() ?? '' );
 
 		$thumbnailId = $program->getThumbnailId();
 		$thumbnailId !== null
@@ -334,6 +341,9 @@ class ProgramRepository implements ProgramRepositoryInterface {
 		$createdAtStr   = get_post_meta( $post->ID, '_program_created_at', true );
 		$updatedAtStr   = get_post_meta( $post->ID, '_program_updated_at', true );
 		$thumbnailId    = has_post_thumbnail( $post ) ? (int) get_post_thumbnail_id( $post ) : null;
+		$meetingTypeStr = get_post_meta( $post->ID, '_program_meeting_type', true ) ?: 'google_meet';
+		$customUrl      = get_post_meta( $post->ID, '_program_custom_meeting_url', true );
+		$location       = get_post_meta( $post->ID, '_program_meeting_location', true );
 
 		return Program::reconstitute(
 			id:             $post->ID,
@@ -347,6 +357,9 @@ class ProgramRepository implements ProgramRepositoryInterface {
 			thumbnailId:    $thumbnailId,
 			createdAt:      $createdAtStr ? CarbonImmutable::parse( $createdAtStr ) : CarbonImmutable::parse( $post->post_date ),
 			updatedAt:      $updatedAtStr ? CarbonImmutable::parse( $updatedAtStr ) : null,
+			meetingType:       MeetingType::fromString( $meetingTypeStr ),
+			customMeetingUrl: $customUrl ?: null,
+			meetingLocation:  $location ?: null,
 		);
 	}
 

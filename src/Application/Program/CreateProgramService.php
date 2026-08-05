@@ -7,6 +7,7 @@ namespace AllCoach\Application\Program;
 defined( 'ABSPATH' ) || exit;
 
 use AllCoach\Core\Events\EventDispatcher;
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Program\Events\ProgramCreated;
 use AllCoach\Domain\Program\Program;
 use AllCoach\Domain\Program\ProgramDuration;
@@ -36,6 +37,9 @@ class CreateProgramService {
 			maxEnrollments: $dto->maxEnrollments,
 			isActive: $dto->isActive,
 			coachId: $dto->coachId,
+			meetingType: MeetingType::fromString( $dto->meetingType ),
+			customMeetingUrl: $dto->customMeetingUrl,
+			meetingLocation: $dto->meetingLocation,
 		);
 
 		$program = $this->repository->save( $program );

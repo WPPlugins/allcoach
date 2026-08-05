@@ -6,12 +6,14 @@ namespace AllCoach\Application\Order;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Domain\Client\ClientRepository;
 use AllCoach\Domain\Enrollment\EnrollmentRepository;
 use AllCoach\Domain\Order\Order;
 use AllCoach\Domain\Order\OrderFilter;
 use AllCoach\Domain\Order\OrderItemRepository;
 use AllCoach\Domain\Order\OrderRepository;
 use AllCoach\Domain\Order\OrderRow;
+use AllCoach\Domain\Program\ProgramRepository;
 
 final class OrderQueryService {
 
@@ -21,6 +23,8 @@ final class OrderQueryService {
 		private readonly OrderRepository $orderRepository,
 		private readonly OrderItemRepository $orderItemRepository,
 		private readonly EnrollmentRepository $enrollmentRepository,
+		private readonly ClientRepository $clientRepository,
+		private readonly ProgramRepository $programRepository,
 	) {}
 
 	public function findById( int $orderId ): ?OrderView {
@@ -36,7 +40,11 @@ final class OrderQueryService {
 		if ( ! $enrollment ) {
 			return null;
 		}
-		return OrderView::fromOrder( $order, $enrollment );
+
+		$client  = $this->clientRepository->findById( $order->getUserId() );
+		$program = $this->programRepository->findById( $enrollment->getProgramId() );
+
+		return OrderView::fromOrder( $order, $enrollment, $client?->getFirstName(), $program?->getTitle() );
 	}
 
 	/**
@@ -67,5 +75,12 @@ final class OrderQueryService {
 
 	public function getTotalCount(): int {
 		return $this->totalCount;
+	}
+
+	/**
+	 * Orders awaiting payment verification — used for the "pending orders" admin menu badge.
+	 */
+	public function getPendingCount(): int {
+		return $this->orderRepository->countWithFilter( new OrderFilter( status: 'pending' ) );
 	}
 }

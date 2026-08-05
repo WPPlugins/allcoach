@@ -7,7 +7,9 @@ namespace AllCoach\Modules;
 defined( 'ABSPATH' ) || exit;
 
 use AllCoach\Core\Container;
+use AllCoach\Modules\Analytics\AnalyticsModule;
 use AllCoach\Modules\Demo\DemoModule;
+use AllCoach\Modules\PayPal\PayPalAddon;
 use AllCoach\Support\Logger;
 use AllCoach\Traits\Hooks;
 
@@ -21,7 +23,9 @@ class ModuleLoader {
 
 	/** @var array<string, class-string<ModuleInterface>> */
 	private array $availableModules = [
-		'demo' => DemoModule::class,
+		'demo'      => DemoModule::class,
+		'paypal'    => PayPalAddon::class,
+		'analytics' => AnalyticsModule::class,
 	];
 
 	public function __construct( Container $container, Logger $logger ) {
@@ -52,7 +56,17 @@ class ModuleLoader {
 	private function discoverModules(): array {
 		$modules = [];
 
-		foreach ( $this->availableModules as $moduleId => $moduleClass ) {
+		/**
+		 * Allow add-ons (e.g. AllCoach Pro) to register modules without editing
+		 * this file. Map of module id => class-string implementing ModuleInterface.
+		 * Must be added before Plugin::boot() runs loadModules() — Pro adds it from
+		 * its bootstrap at autoload time.
+		 *
+		 * @param array<string, class-string<ModuleInterface>> $availableModules
+		 */
+		$availableModules = $this->applyFilters( 'allcoach:modules:available', $this->availableModules );
+
+		foreach ( $availableModules as $moduleId => $moduleClass ) {
 			if ( ! class_exists( $moduleClass ) ) {
 				$this->logger->warning( "Module class not found: {$moduleClass}" );
 				continue;

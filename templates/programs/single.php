@@ -6,6 +6,7 @@
  * @var callable                                      $routerUrl        URL generator.
  * @var \AllCoach\Domain\Program\Program              $program          The program.
  * @var \AllCoach\Application\Order\OrderView|null    $enrollment       User enrollment.
+ * @var bool                                          $isActive         Whether the enrollment's order is confirmed.
  * @var \AllCoach\Domain\Booking\SessionBooking[]     $bookings         Program bookings.
  * @var array{scheduled: int, completed: int, total: int, remaining: int}|null $progress Session progress data.
  * @var \AllCoach\Domain\Activity\Activity[]           $activities       Program activities.
@@ -23,7 +24,6 @@ $templateLoader = \AllCoach\Plugin::getInstance()->getContainer()->get( \AllCoac
 $completed    = $progress['completed'] ?? 0;
 $total        = $progress['total'] ?? 0;
 $percent      = $total > 0 ? round( ( $completed / $total ) * 100 ) : 0;
-$isActive     = $enrollment && $enrollment->status === 'confirmed';
 $hasRemaining = ( $progress['remaining'] ?? 0 ) > 0;
 
 $actCompleted     = $activityProgress['completed'] ?? 0;
@@ -160,8 +160,10 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 				$isExpired     = $isPast && ! $isCompleted && ! $isCancelled;
 
 				$timeLabel = $scheduledDate->format( 'D' ) . ', ' . $startTime->format( 'g:i A' ) . ' · ' . $durationMins . ' min';
-				if ( $booking->getMeetingUrl() ) {
+				if ( $booking->getMeetingType()->isGoogleMeet() && $booking->getMeetingUrl() ) {
 					$timeLabel .= ' · ' . __( 'Google Meet', 'allcoach' );
+				} elseif ( $booking->getMeetingType()->isFaceToFace() ) {
+					$timeLabel .= ' · ' . __( 'In-person', 'allcoach' );
 				}
 				?>
 				<div class="ac-appt-row">
@@ -178,6 +180,8 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 						<span class="ac-pill ac-pill--cancelled"><?php esc_html_e( 'Cancelled', 'allcoach' ); ?></span>
 					<?php elseif ( $isExpired ) : ?>
 						<span class="ac-pill ac-pill--expired"><?php esc_html_e( 'Expired', 'allcoach' ); ?></span>
+					<?php elseif ( $isToday && $booking->getMeetingType()->isFaceToFace() ) : ?>
+						<span class="ac-appt-info__meta ac-appt-info__meta--location"><?php echo esc_html( $booking->getLocation() ?? '' ); ?></span>
 					<?php elseif ( $isToday && $booking->getMeetingUrl() ) : ?>
 						<a href="<?php echo esc_url( $booking->getMeetingUrl() ); ?>" class="ac-btn ac-btn--primary ac-btn--sm" target="_blank" rel="noopener">
 							<?php esc_html_e( 'Join call', 'allcoach' ); ?>
@@ -192,7 +196,18 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 
 <?php else : ?>
 
-	<?php if ( empty( $activities ) ) : ?>
+	<?php if ( $enrollment && ! $isActive ) : ?>
+		<?php
+		$templateLoader->loadTemplate(
+			'partials/empty-state.php',
+			[
+				'icon'  => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+				'title' => __( 'Awaiting confirmation', 'allcoach' ),
+				'sub'   => __( 'Your order is awaiting payment confirmation. Activities will unlock once it’s confirmed.', 'allcoach' ),
+			]
+		);
+		?>
+	<?php elseif ( empty( $activities ) ) : ?>
 		<?php
 		$templateLoader->loadTemplate(
 			'partials/empty-state.php',
@@ -208,6 +223,17 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 			<?php foreach ( $activities as $activity ) : ?>
 				<?php
 				$isActivityCompleted = in_array( $activity->getId(), $completedActIds, true );
+
+				if ( $isActivityCompleted && $enrollment ) {
+					/**
+					 * Filters whether an activity row is considered completed.
+					 *
+					 * @param bool                                  $isActivityCompleted Whether the activity is completed.
+					 * @param \AllCoach\Domain\Activity\Activity    $activity            Activity domain object.
+					 * @param \AllCoach\Application\Order\OrderView $enrollment          Enrollment/order view.
+					 */
+					$isActivityCompleted = apply_filters( 'allcoach:activity:is_completed', $isActivityCompleted, $activity, $enrollment );
+				}
 
 				$activityTitle = $activity->getSettings()['title'] ?? sprintf(
 					/* translators: 1: week number, 2: day number */
@@ -229,10 +255,34 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 						</div>
 						<div class="ac-prog-row__meta">
 							<?php echo esc_html( $weekLabel ); ?>
+							<?php
+							/**
+							 * Fires after the week label in an activity row.
+							 *
+							 * @param \AllCoach\Domain\Activity\Activity     $activity   The activity.
+							 * @param \AllCoach\Application\Order\OrderView  $enrollment The enrollment/order view.
+							 */
+							do_action( 'allcoach:activity:row_meta', $activity, $enrollment );
+							?>
 						</div>
 					</div>
+					<?php
+					$statusPill = null;
+					if ( ! $isActivityCompleted ) {
+						/**
+						 * Filters the status pill for an incomplete activity row.
+						 *
+						 * @param array{class: string, label: string}|null $statusPill Custom pill, or null for the default.
+						 * @param \AllCoach\Domain\Activity\Activity        $activity   The activity.
+						 * @param \AllCoach\Application\Order\OrderView     $enrollment The enrollment/order view.
+						 */
+						$statusPill = apply_filters( 'allcoach:activity:status_pill', null, $activity, $enrollment );
+					}
+					?>
 					<?php if ( $isActivityCompleted ) : ?>
 						<span class="ac-pill ac-pill--completed"><?php esc_html_e( 'Completed', 'allcoach' ); ?></span>
+					<?php elseif ( $statusPill ) : ?>
+						<span class="ac-pill <?php echo esc_attr( $statusPill['class'] ); ?>"><?php echo esc_html( $statusPill['label'] ); ?></span>
 					<?php else : ?>
 						<span class="ac-pill ac-pill--inactive"><?php esc_html_e( 'Not started', 'allcoach' ); ?></span>
 					<?php endif; ?>

@@ -36,4 +36,18 @@ interface SessionBookingRepository {
 	public function save( SessionBooking $sessionBooking ): SessionBooking;
 
 	public function delete( int $id ): bool;
+
+	/**
+	 * Delete all bookings where the user is the client.
+	 *
+	 * @return int Number of bookings deleted.
+	 */
+	public function deleteByClient( int $clientId ): int;
+
+	/**
+	 * Delete all bookings where the user is the coach.
+	 *
+	 * @return int Number of bookings deleted.
+	 */
+	public function deleteByCoach( int $coachId ): int;
 }

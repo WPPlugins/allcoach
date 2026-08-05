@@ -81,6 +81,20 @@ class ClientRepository implements ClientRepositoryInterface {
 		return $this->runCountQuery( $args );
 	}
 
+	public function countRegisteredSince( \DateTimeInterface $since ): int {
+		return $this->runCountQuery(
+			[
+				'date_query' => [
+					[
+						'column'    => 'user_registered',
+						'after'     => $since->format( 'Y-m-d H:i:s' ),
+						'inclusive' => true,
+					],
+				],
+			]
+		);
+	}
+
 	public function save( Client $client ): Client {
 		return $client->isNew() ? $this->insert( $client ) : $this->update( $client );
 	}

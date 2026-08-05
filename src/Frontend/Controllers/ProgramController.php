@@ -180,6 +180,7 @@ class ProgramController extends BaseController {
 				1
 			);
 			$enrollment       = $enrollments[0] ?? null;
+			$isActive         = $enrollment && $enrollment->status === 'confirmed';
 			$isCompleted      = false;
 			$activityProgress = null;
 			$responseData     = [];
@@ -198,6 +199,15 @@ class ProgramController extends BaseController {
 						$enrollment->enrollmentId
 					);
 					$responseData = $completion ? $completion->getResponseData() : [];
+
+					/**
+					 * Filters whether the activity is considered completed for this enrollment.
+					 *
+					 * @param bool                                  $isCompleted Whether the activity is completed.
+					 * @param \AllCoach\Domain\Activity\Activity    $activity    Activity domain object.
+					 * @param \AllCoach\Application\Order\OrderView $enrollment Enrollment/order view.
+					 */
+					$isCompleted = apply_filters( 'allcoach:activity:is_completed', $isCompleted, $activity, $enrollment );
 				}
 			}
 
@@ -208,6 +218,7 @@ class ProgramController extends BaseController {
 					'program'          => $program,
 					'activity'         => $activity,
 					'enrollment'       => $enrollment,
+					'isActive'         => $isActive,
 					'isCompleted'      => $isCompleted,
 					'activityProgress' => $activityProgress,
 					'responseData'     => $responseData,
@@ -228,12 +239,13 @@ class ProgramController extends BaseController {
 			1
 		);
 		$enrollment  = $enrollments[0] ?? null;
+		$isActive    = $enrollment && $enrollment->status === 'confirmed';
 
 		$bookings         = [];
 		$progress         = null;
 		$activities       = [];
 		$activityProgress = null;
-		if ( $enrollment ) {
+		if ( $isActive ) {
 			$bookings = $this->bookingQueryService->findByEnrollment( $enrollment->enrollmentId );
 
 			$session       = $this->sessionRepository->findOneByProgramId( $programId );
@@ -261,6 +273,7 @@ class ProgramController extends BaseController {
 				'pageTitle'        => $program->getTitle(),
 				'program'          => $program,
 				'enrollment'       => $enrollment,
+				'isActive'         => $isActive,
 				'bookings'         => $bookings,
 				'progress'         => $progress,
 				'activities'       => $activities,

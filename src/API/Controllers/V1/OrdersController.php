@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use AllCoach\API\BulkActionsTrait;
 use AllCoach\API\RestController;
+use AllCoach\Application\Order\AbandonOrderService;
 use AllCoach\Application\Order\CancelOrderService;
 use AllCoach\Application\Order\ConfirmOrderPaymentService;
 use AllCoach\Application\Order\ReactivateOrderService;
@@ -21,6 +22,7 @@ use AllCoach\Core\Data\CurrencyData;
 use AllCoach\Core\Settings\SettingsManager;
 use AllCoach\Domain\Booking\PaymentMethod;
 use AllCoach\Core\Database\Transaction;
+use AllCoach\Core\Exceptions\NotFoundException;
 use AllCoach\Application\Client\ClientDTO;
 use AllCoach\Application\Client\CreateClientService;
 use AllCoach\Domain\Client\ClientRepository;
@@ -32,6 +34,8 @@ use AllCoach\Domain\Order\OrderRepository;
 use AllCoach\Domain\Program\ProgramRepository;
 use AllCoach\Domain\Session\SessionRepository;
 use AllCoach\Infrastructure\Cart\CartManager;
+use AllCoach\Infrastructure\Database\ConsentRepository;
+use AllCoach\Infrastructure\Privacy\ConsentPolicy;
 use AllCoach\Traits\Hooks;
 use Carbon\CarbonImmutable;
 
@@ -49,6 +53,7 @@ class OrdersController extends RestController {
 		private readonly CreateOrderService $createService,
 		private readonly ConfirmOrderPaymentService $confirmService,
 		private readonly CancelOrderService $cancelService,
+		private readonly AbandonOrderService $abandonService,
 		private readonly ReactivateOrderService $reactivateService,
 		private readonly EnrollmentRepository $enrollmentRepository,
 		private readonly OrderRepository $orderRepository,
@@ -60,7 +65,44 @@ class OrdersController extends RestController {
 		private readonly CartManager $cartManager,
 		private readonly ClientRepository $clientRepository,
 		private readonly CreateClientService $createClientService,
+		private readonly ConsentPolicy $consentPolicy,
+		private readonly ConsentRepository $consentRepository,
 	) {}
+
+	/**
+	 * Block checkout when privacy consent is required but not given.
+	 */
+	private function consentGuard( \WP_REST_Request $request ): ?\WP_Error {
+		if ( $this->consentPolicy->isRequired() && empty( $request->get_param( 'consent' ) ) ) {
+			return $this->errorResponse(
+				__( 'You must accept the privacy policy to continue.', 'allcoach' ),
+				422
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Persist a consent record (user, timestamp, policy version) for auditing.
+	 */
+	private function recordConsent( int $userId ): void {
+		if ( ! $this->consentPolicy->isRequired() || $userId <= 0 ) {
+			return;
+		}
+
+		$ip = isset( $_SERVER['REMOTE_ADDR'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+			: null;
+
+		$this->consentRepository->record(
+			$userId,
+			'checkout',
+			$this->consentPolicy->version(),
+			$this->consentPolicy->policyPageId() ?: null,
+			$ip ?: null
+		);
+	}
 
 	public function registerRoutes(): void {
 		register_rest_route(
@@ -124,10 +166,20 @@ class OrdersController extends RestController {
 					'callback'            => [ $this, 'createClientOrder' ],
 					'permission_callback' => fn() => is_user_logged_in(),
 					'args'                => [
-						'notes' => $this->argString(
+						'payment_method' => $this->argEnum(
+							description: __( 'Payment method for this order.', 'allcoach' ),
+							values: $this->getPaymentMethods(),
+							default: $this->getPaymentMethods()[0] ?? 'offline',
+						),
+						'notes'          => $this->argString(
 							description: __( 'Optional notes for this order.', 'allcoach' ),
 							required: false,
 						),
+						'consent'        => [
+							'description' => __( 'Whether the privacy policy was accepted.', 'allcoach' ),
+							'type'        => 'boolean',
+							'required'    => false,
+						],
 					],
 				],
 			]
@@ -142,17 +194,17 @@ class OrdersController extends RestController {
 					'callback'            => [ $this, 'createGuestOrder' ],
 					'permission_callback' => '__return_true',
 					'args'                => [
-						'first_name' => $this->argString(
+						'first_name'     => $this->argString(
 							description: __( 'Client first name.', 'allcoach' ),
 							required: true,
 							minLength: 1,
 						),
-						'last_name'  => $this->argString(
+						'last_name'      => $this->argString(
 							description: __( 'Client last name.', 'allcoach' ),
 							required: true,
 							minLength: 1,
 						),
-						'email'      => [
+						'email'          => [
 							'description'       => __( 'Client email address.', 'allcoach' ),
 							'type'              => 'string',
 							'format'            => 'email',
@@ -160,19 +212,29 @@ class OrdersController extends RestController {
 							'sanitize_callback' => 'sanitize_email',
 							'validate_callback' => 'rest_validate_request_arg',
 						],
-						'phone'      => $this->argString(
+						'phone'          => $this->argString(
 							description: __( 'Client phone number.', 'allcoach' ),
 							required: false,
 						),
-						'program_id' => $this->argInteger(
+						'program_id'     => $this->argInteger(
 							description: __( 'Program ID to enroll in.', 'allcoach' ),
 							required: true,
 							min: 1,
 						),
-						'notes'      => $this->argString(
+						'payment_method' => $this->argEnum(
+							description: __( 'Payment method for this order.', 'allcoach' ),
+							values: $this->getPaymentMethods(),
+							default: $this->getPaymentMethods()[0] ?? 'offline',
+						),
+						'notes'          => $this->argString(
 							description: __( 'Optional notes for the order.', 'allcoach' ),
 							required: false,
 						),
+						'consent'        => [
+							'description' => __( 'Whether the privacy policy was accepted.', 'allcoach' ),
+							'type'        => 'boolean',
+							'required'    => false,
+						],
 					],
 				],
 			]
@@ -239,6 +301,19 @@ class OrdersController extends RestController {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => [ $this, 'cancelOrder' ],
 					'permission_callback' => fn() => $this->permCoachOrAdmin(),
+					'args'                => $this->idArg(),
+				],
+			]
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->restBase . '/(?P<id>\d+)/abandon',
+			[
+				[
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => [ $this, 'abandonOrder' ],
+					'permission_callback' => fn() => is_user_logged_in(),
 					'args'                => $this->idArg(),
 				],
 			]
@@ -414,6 +489,12 @@ class OrdersController extends RestController {
 			return $this->forbiddenResponse();
 		}
 
+		if ( $consentError = $this->consentGuard( $request ) ) {
+			return $consentError;
+		}
+
+		$this->recordConsent( $clientId );
+
 		if ( ! $this->isClient() ) {
 			$wpUser = wp_get_current_user();
 			try {
@@ -465,6 +546,23 @@ class OrdersController extends RestController {
 			}
 		}
 
+		$paymentMethod = (string) ( $request->get_param( 'payment_method' ) ?? ( $this->getPaymentMethods()[0] ?? 'offline' ) );
+		$notes         = $request->get_param( 'notes' ) ?? null;
+		$orders        = [];
+		/**
+		 * Lets addons block checkout with validation errors before any order is
+		 * created (e.g. Pro Contracts requiring a signed agreement). Return one
+		 * or more human-readable messages to abort with a 422.
+		 *
+		 * @param string[]                 $errors   Accumulated blocking messages.
+		 * @param \AllCoach\Domain\Cart\Cart $cart     The cart being checked out.
+		 * @param int                      $clientId Current client user ID.
+		 */
+		$guardErrors = $this->applyFilters( 'allcoach:checkout:guard', [], $cart, $clientId );
+		if ( ! empty( $guardErrors ) ) {
+			return $this->errorResponse( implode( ' ', array_map( 'strval', $guardErrors ) ), 422 );
+		}
+
 		$notes  = $request->get_param( 'notes' ) ?? null;
 		$orders = [];
 
@@ -475,11 +573,12 @@ class OrdersController extends RestController {
 			$payload = [
 				'client_id'      => $clientId,
 				'program_id'     => $item->getProgramId(),
-				'payment_method' => 'offline',
+				'payment_method' => $amount <= 0 ? 'offline' : $paymentMethod,
 				'amount'         => $amount,
 				'currency'       => (string) $this->settingsManager->get( 'currency' ),
 				'notes'          => $notes,
 				'status'         => $amount <= 0 ? 'confirmed' : 'pending',
+				'consent'        => ! empty( $request->get_param( 'consent' ) ),
 			];
 
 			/** @var array<string, mixed> $payload */
@@ -523,6 +622,10 @@ class OrdersController extends RestController {
 	}
 
 	public function createGuestOrder( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		if ( $consentError = $this->consentGuard( $request ) ) {
+			return $consentError;
+		}
+
 		$firstName = sanitize_text_field( (string) $request->get_param( 'first_name' ) );
 		$lastName  = sanitize_text_field( (string) $request->get_param( 'last_name' ) );
 		$email     = sanitize_email( (string) $request->get_param( 'email' ) );
@@ -554,6 +657,20 @@ class OrdersController extends RestController {
 			);
 		}
 
+		/**
+		 * Lets addons block guest checkout before any account or order is created
+		 * (e.g. Pro Contracts requiring a signed agreement, which guests cannot
+		 * sign). Return one or more human-readable messages to abort with a 422.
+		 *
+		 * @param string[]                         $errors  Accumulated blocking messages.
+		 * @param \AllCoach\Domain\Program\Program $program The program being purchased.
+		 * @param string                           $email   The guest's email address.
+		 */
+		$guardErrors = $this->applyFilters( 'allcoach:checkout:guest_guard', [], $program, $email );
+		if ( ! empty( $guardErrors ) ) {
+			return $this->errorResponse( implode( ' ', array_map( 'strval', $guardErrors ) ), 422 );
+		}
+
 		try {
 			$client = $this->createClientService->execute(
 				ClientDTO::fromArray(
@@ -568,29 +685,38 @@ class OrdersController extends RestController {
 					]
 				)
 			);
-		} catch ( \Throwable $e ) {
+		} catch ( NotFoundException ) {
 			return $this->errorResponse(
-				__( 'Failed to create your account. This email may already be in use.', 'allcoach' ),
+				__( 'An account with this email already exists. Please log in to continue and complete your payment.', 'allcoach' ),
+				422
+			);
+		} catch ( \Throwable ) {
+			return $this->errorResponse(
+				__( 'Failed to create your account. Please try again.', 'allcoach' ),
 				422
 			);
 		}
 
 		$clientId = (int) $client->getId();
 
+		$this->recordConsent( $clientId );
+
 		try {
-			$guestAmount = $program->getPrice();
-			$dto         = CreateOrderDTO::fromArray(
+			$guestAmount   = $program->getPrice();
+			$paymentMethod = (string) ( $request->get_param( 'payment_method' ) ?? ( $this->getPaymentMethods()[0] ?? 'offline' ) );
+			$dto           = CreateOrderDTO::fromArray(
 				[
 					'client_id'      => $clientId,
 					'program_id'     => $programId,
-					'payment_method' => 'offline',
+					'payment_method' => $guestAmount <= 0 ? 'offline' : $paymentMethod,
 					'amount'         => $guestAmount,
 					'currency'       => (string) $this->settingsManager->get( 'currency' ),
 					'notes'          => $notes ?: null,
 					'status'         => $guestAmount <= 0 ? 'confirmed' : 'pending',
+					'consent'        => ! empty( $request->get_param( 'consent' ) ),
 				]
 			);
-			$view        = $this->createService->execute( $dto );
+			$view          = $this->createService->execute( $dto );
 
 			$orderData                 = $this->prepareOrderView( $view );
 			$orderData['client_email'] = $email;
@@ -612,6 +738,17 @@ class OrdersController extends RestController {
 		$transactionId = $request->get_param( 'transaction_id' );
 
 		try {
+			$order = $this->orderRepository->findById( $id );
+			if ( ! $order ) {
+				return $this->notFoundResponse( __( 'Order', 'allcoach' ) );
+			}
+
+			$transactionId = $this->applyFilters(
+				'allcoach:order:confirm_transaction_id',
+				$transactionId,
+				$order
+			);
+
 			$view = $this->confirmService->execute( $id, $transactionId );
 
 			return $this->successResponse( $this->prepareOrderView( $view ) );
@@ -627,6 +764,23 @@ class OrdersController extends RestController {
 			$view = $this->cancelService->execute( $id );
 
 			return $this->successResponse( $this->prepareOrderView( $view ) );
+		} catch ( \Throwable $e ) {
+			return $this->exceptionToResponse( $e );
+		}
+	}
+
+	public function abandonOrder( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$id = (int) $request->get_param( 'id' );
+
+		$order = $this->orderRepository->findById( $id );
+		if ( ! $order || $order->getUserId() !== get_current_user_id() ) {
+			return $this->notFoundResponse( __( 'Order', 'allcoach' ) );
+		}
+
+		try {
+			$this->abandonService->execute( $id );
+
+			return $this->successResponse( [] );
 		} catch ( \Throwable $e ) {
 			return $this->exceptionToResponse( $e );
 		}
@@ -660,7 +814,7 @@ class OrdersController extends RestController {
 					$this->orderRepository->delete( $id );
 				}
 			);
-		} catch ( \Throwable $e ) {
+		} catch ( \Throwable ) {
 			return $this->errorResponse( __( 'Failed to delete order.', 'allcoach' ), 500 );
 		}
 
@@ -679,24 +833,25 @@ class OrdersController extends RestController {
 		$activityProgress = $this->activityProgressService->getProgress( $view->enrollmentId, $view->programId );
 
 		return [
-			'id'                => $view->id,
-			'enrollment_id'     => $view->enrollmentId,
-			'client_id'         => $view->clientId,
-			'program_id'        => $view->programId,
-			'client_name'       => $view->clientName,
-			'program_title'     => $view->programTitle,
-			'status'            => $view->status,
-			'payment_method'    => $view->paymentMethod,
-			'payment_status'    => $view->paymentStatus,
-			'amount'            => $view->amount,
-			'currency'          => $view->currency,
-			'transaction_id'    => $view->transactionId,
-			'notes'             => $view->notes,
-			'session_progress'  => $sessionProgress,
-			'activity_progress' => $activityProgress,
-			'paid_at'           => $view->paidAt ? CarbonImmutable::parse( $view->paidAt )->format( 'c' ) : null,
-			'created_at'        => CarbonImmutable::parse( $view->createdAt )->format( 'c' ),
-			'updated_at'        => $view->updatedAt ? CarbonImmutable::parse( $view->updatedAt )->format( 'c' ) : null,
+			'id'                    => $view->id,
+			'enrollment_id'         => $view->enrollmentId,
+			'client_id'             => $view->clientId,
+			'program_id'            => $view->programId,
+			'client_name'           => $view->clientName,
+			'program_title'         => $view->programTitle,
+			'status'                => $view->status,
+			'payment_method'        => $view->paymentMethod,
+			'payment_method_title'  => $this->settingsManager->getPaymentMethodTitle( $view->paymentMethod ),
+			'payment_status'        => $view->paymentStatus,
+			'amount'                => $view->amount,
+			'currency'              => $view->currency,
+			'transaction_id'        => $view->transactionId,
+			'notes'                 => $view->notes,
+			'session_progress'      => $sessionProgress,
+			'activity_progress'     => $activityProgress,
+			'paid_at'               => $view->paidAt ? CarbonImmutable::parse( $view->paidAt )->format( 'c' ) : null,
+			'created_at'            => CarbonImmutable::parse( $view->createdAt )->format( 'c' ),
+			'updated_at'            => $view->updatedAt ? CarbonImmutable::parse( $view->updatedAt )->format( 'c' ) : null,
 		];
 	}
 

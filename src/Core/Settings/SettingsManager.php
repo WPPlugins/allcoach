@@ -6,6 +6,7 @@ namespace AllCoach\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Core\Constants;
 use AllCoach\Traits\Hooks;
 
 class SettingsManager {
@@ -27,7 +28,18 @@ class SettingsManager {
 		'email_tpl_session_cancelled_alert_body',
 	];
 
+	private const HEX_COLOR_KEYS = [
+		'primary_color',
+		'button_color',
+		'button_hover_color',
+	];
+
 	private const DEFAULTS = [
+		// Styling
+		'primary_color'                                  => '#0d9488',
+		'button_color'                                   => '#0d9488',
+		'button_hover_color'                             => '#0f766e',
+
 		// Email sender
 		'email_sender_name'                              => '',
 		'email_sender_email'                             => '',
@@ -58,7 +70,7 @@ class SettingsManager {
 		'email_tpl_cancellation_notice_subject'          => 'Your session for {program_name} has been cancelled',
 		'email_tpl_cancellation_notice_body'             => "Hi {client_name},\n\nYour session for <strong>{program_name}</strong> has been cancelled.\n\nDate: {scheduled_date}\nTime: {start_time} - {end_time}\n\nIf you have questions, please contact us.\n\nBest regards,\n{site_name}",
 		'email_tpl_24h_reminder_subject'                 => 'Reminder: Session tomorrow',
-		'email_tpl_24h_reminder_body'                    => "Hi {client_name},\n\nThis is a reminder that you have a session scheduled tomorrow for <strong>{program_name}</strong>.\n\nDate: {scheduled_date}\nTime: {start_time} - {end_time}\n\nJoin via: <a href=\"{meeting_url}\">{meeting_url}</a>\n\nBest regards,\n{site_name}",
+		'email_tpl_24h_reminder_body'                    => "Hi {client_name},\n\nThis is a reminder that you have a session scheduled tomorrow for <strong>{program_name}</strong>.\n\nDate: {scheduled_date}\nTime: {start_time} - {end_time}\n\n{meeting_details}\n\nBest regards,\n{site_name}",
 		'email_tpl_order_confirmed_subject'              => 'Your order #{order_id} is confirmed!',
 		'email_tpl_order_confirmed_body'                 => "Hi {client_name},\n\nGreat news! Your payment has been verified and your booking for <strong>{program_name}</strong> is now active.\n\nOrder ID: #{order_id}\nAmount: {amount} {currency}\n\nYou can now access your program from your dashboard.\n\nBest regards,\n{site_name}",
 		'email_tpl_order_cancelled_subject'              => 'Your order #{order_id} has been cancelled',
@@ -66,7 +78,7 @@ class SettingsManager {
 		'email_tpl_welcome_client_subject'               => 'Welcome to {site_name}!',
 		'email_tpl_welcome_client_body'                  => "Hi {client_name},\n\nWelcome to <strong>{site_name}</strong>! Your client account has been created.\n\nSet your password and log in here: <a href=\"{set_password_url}\">{set_password_url}</a>\n\nThis link expires after 24 hours. If you did not request this account, you can safely ignore this email.\n\nBest regards,\n{site_name}",
 		'email_tpl_session_booking_confirmation_subject' => 'Your session for {program_name} is confirmed',
-		'email_tpl_session_booking_confirmation_body'    => "Hi {client_name},\n\nYour session for <strong>{program_name}</strong> has been booked.\n\nDate: {scheduled_date}\nTime: {start_time} - {end_time}\n\nJoin via: <a href=\"{meeting_url}\">{meeting_url}</a>\n\nBest regards,\n{site_name}",
+		'email_tpl_session_booking_confirmation_body'    => "Hi {client_name},\n\nYour session for <strong>{program_name}</strong> has been booked.\n\nDate: {scheduled_date}\nTime: {start_time} - {end_time}\n\n{meeting_details}\n\nBest regards,\n{site_name}",
 		'email_tpl_session_completed_follow_up_subject'  => 'Session completed: {program_name}',
 		'email_tpl_session_completed_follow_up_body'     => "Hi {client_name},\n\nYour session for <strong>{program_name}</strong> on {scheduled_date} has been marked as completed.\n\nThank you for attending! If you have any feedback or questions, please don't hesitate to reach out.\n\nBest regards,\n{site_name}",
 		'email_tpl_session_cancelled_alert_subject'      => 'Session cancelled: {program_name} with {client_name}',
@@ -78,11 +90,23 @@ class SettingsManager {
 		'page_account'                                   => 0,
 		'page_checkout'                                  => 0,
 
+		// Privacy / GDPR
+		'consent_required'                               => true,
+		'consent_text'                                   => 'I agree to the {privacy_policy}.',
+		'privacy_policy_version'                         => '1.0',
+
 		// Misc
 		'delete_data_on_uninstall'                       => false,
+
+		// Advanced
+		'send_anonymous_usage_data'                      => false,
 	];
 
 	private ?array $loaded = null;
+
+	private function getExtendedDefaults(): array {
+		return $this->applyFilters( 'allcoach:settings:defaults', self::DEFAULTS );
+	}
 
 	public function get( ?string $key = null ): mixed {
 		$settings = $this->all();
@@ -93,11 +117,12 @@ class SettingsManager {
 	}
 
 	public function all(): array {
+		$defaults = $this->getExtendedDefaults();
 		if ( $this->loaded === null ) {
 			$stored       = get_option( self::OPTION_KEY, [] );
 			$this->loaded = is_array( $stored ) ? $stored : [];
 		}
-		$merged = array_merge( self::DEFAULTS, array_intersect_key( $this->loaded, self::DEFAULTS ) );
+		$merged = array_merge( $defaults, array_intersect_key( $this->loaded, $defaults ) );
 
 		if ( empty( $merged['email_sender_name'] ) ) {
 			$merged['email_sender_name'] = get_bloginfo( 'name' );
@@ -106,11 +131,16 @@ class SettingsManager {
 			$merged['email_sender_email'] = get_option( 'admin_email' );
 		}
 
+		// The SDK's Logger module reads its own raw option, not ours - treat
+		// that as the single source of truth instead of storing a second,
+		// potentially out-of-sync copy in _allcoach_settings.
+		$merged['send_anonymous_usage_data'] = get_option( $this->loggerFlagOption(), 'no' ) === 'yes';
+
 		return $merged;
 	}
 
 	public function set( string $key, mixed $value ): void {
-		if ( ! array_key_exists( $key, self::DEFAULTS ) ) {
+		if ( ! array_key_exists( $key, $this->getExtendedDefaults() ) ) {
 			return;
 		}
 		$value = $this->sanitize( $key, $value );
@@ -124,7 +154,7 @@ class SettingsManager {
 
 	public function setMultiple( array $settings ): void {
 		$all     = $this->all();
-		$allowed = array_intersect_key( $settings, self::DEFAULTS );
+		$allowed = array_intersect_key( $settings, $this->getExtendedDefaults() );
 		foreach ( $allowed as $key => $value ) {
 			$sanitized = $this->sanitize( $key, $value );
 			if ( $sanitized !== null ) {
@@ -135,7 +165,7 @@ class SettingsManager {
 	}
 
 	public function getDefaults(): array {
-		return self::DEFAULTS;
+		return $this->getExtendedDefaults();
 	}
 
 	/**
@@ -153,17 +183,19 @@ class SettingsManager {
 	}
 
 	public function getPaymentMethodTitle( string $methodId ): string {
-		return match ( $methodId ) {
+		$title = match ( $methodId ) {
 			'offline' => (string) $this->get( 'payment_offline_title' ),
-			default  => $methodId,
+			default   => $methodId,
 		};
+		return (string) $this->applyFilters( 'allcoach:settings:payment_method_title', $title, $methodId );
 	}
 
 	public function getPaymentMethodDescription( string $methodId ): string {
-		return match ( $methodId ) {
+		$description = match ( $methodId ) {
 			'offline' => (string) $this->get( 'payment_offline_description' ),
-			default  => '',
+			default   => '',
 		};
+		return (string) $this->applyFilters( 'allcoach:settings:payment_method_description', $description, $methodId );
 	}
 
 	/**
@@ -181,7 +213,25 @@ class SettingsManager {
 	 * }>
 	 */
 	public function getSchema(): array {
-		return [
+		$schema = [
+			'primary_color'                               => [
+				'type'              => 'string',
+				'default'           => self::DEFAULTS['primary_color'],
+				'description'       => __( 'Primary brand color used across the frontend.', 'allcoach' ),
+				'sanitize_callback' => [ self::class, 'sanitizeHexColor' ],
+			],
+			'button_color'                                => [
+				'type'              => 'string',
+				'default'           => self::DEFAULTS['button_color'],
+				'description'       => __( 'Button color for the frontend.', 'allcoach' ),
+				'sanitize_callback' => [ self::class, 'sanitizeHexColor' ],
+			],
+			'button_hover_color'                          => [
+				'type'              => 'string',
+				'default'           => self::DEFAULTS['button_hover_color'],
+				'description'       => __( 'Button hover color for the frontend.', 'allcoach' ),
+				'sanitize_callback' => [ self::class, 'sanitizeHexColor' ],
+			],
 			'currency'                                    => [
 				'type'        => 'string',
 				'default'     => 'USD',
@@ -377,7 +427,33 @@ class SettingsManager {
 				'default'     => false,
 				'description' => __( 'Auto-generate Google Meet links for session bookings.', 'allcoach' ),
 			],
+			'send_anonymous_usage_data'                   => [
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => __( 'Help improve the plugin by sharing anonymous usage statistics. No personal data is collected and data is never shared with third parties.', 'allcoach' ),
+			],
+			'consent_required'                            => [
+				'type'        => 'boolean',
+				'default'     => true,
+				'description' => __( 'Require visitors to accept the privacy policy before checkout and booking.', 'allcoach' ),
+			],
+			'consent_text'                                => [
+				'type'        => 'string',
+				'default'     => self::DEFAULTS['consent_text'],
+				'description' => __( 'Consent checkbox label. Use {privacy_policy} to insert a link to the privacy policy page.', 'allcoach' ),
+			],
+			'privacy_policy_version'                      => [
+				'type'        => 'string',
+				'default'     => self::DEFAULTS['privacy_policy_version'],
+				'description' => __( 'Current privacy policy version, recorded with each consent.', 'allcoach' ),
+			],
+			'delete_data_on_uninstall'                    => [
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => __( 'Permanently delete all AllCoach data (programs, orders, bookings, clients data and settings) when the plugin is deleted. This cannot be undone.', 'allcoach' ),
+			],
 		];
+		return $this->applyFilters( 'allcoach:settings:schema', $schema );
 	}
 
 	private function sanitize( string $key, mixed $value ): mixed {
@@ -385,7 +461,11 @@ class SettingsManager {
 			return is_string( $value ) ? wp_kses_post( $value ) : (string) $value;
 		}
 
-		$default = self::DEFAULTS[ $key ] ?? null;
+		if ( in_array( $key, self::HEX_COLOR_KEYS, true ) ) {
+			return self::sanitizeHexColor( $value, null, $key );
+		}
+
+		$default = $this->getExtendedDefaults()[ $key ] ?? null;
 		if ( is_bool( $default ) ) {
 			return (bool) $value;
 		}
@@ -394,16 +474,79 @@ class SettingsManager {
 			return max( 1, min( 100, $v ) );
 		}
 		if ( is_string( $default ) ) {
-			return is_string( $value ) ? sanitize_text_field( $value ) : (string) $value;
+			$value = is_string( $value ) ? sanitize_text_field( $value ) : (string) $value;
+			$enum  = $this->getSchema()[ $key ]['enum'] ?? null;
+
+			if ( is_array( $enum ) && ! in_array( $value, $enum, true ) ) {
+				return $default;
+			}
+
+			return $value;
 		}
 		return $value;
 	}
 
+	/**
+	 * REST-compatible sanitize callback for hex color settings. Falls back to
+	 * the setting's own default when the value isn't a valid #rrggbb hex color.
+	 */
+	public static function sanitizeHexColor( mixed $value, mixed $request = null, ?string $param = null ): string {
+		$value = is_string( $value ) ? trim( $value ) : '';
+
+		if ( preg_match( '/^#[0-9a-f]{6}$/i', $value ) ) {
+			return strtolower( $value );
+		}
+
+		return $param !== null && isset( self::DEFAULTS[ $param ] ) ? self::DEFAULTS[ $param ] : '';
+	}
+
+	/**
+	 * Lighten (positive percent) or darken (negative percent) a #rrggbb hex color.
+	 *
+	 * Lightening blends each channel toward white (255) rather than scaling it
+	 * up multiplicatively — scaling up overshoots and clips unevenly across
+	 * channels for large percentages, distorting the hue into an oversaturated
+	 * color instead of a pale tint. Darkening scales toward black, which does
+	 * not have that problem.
+	 */
+	public static function colorLuminance( string $hex, float $percent ): string {
+		$hex = ltrim( $hex, '#' );
+		if ( strlen( $hex ) !== 6 ) {
+			return '#' . str_repeat( '0', 6 );
+		}
+
+		$rgb = '#';
+		for ( $i = 0; $i < 3; $i++ ) {
+			$channel = hexdec( substr( $hex, $i * 2, 2 ) );
+			$target  = $percent >= 0 ? 255 : 0;
+			$channel = (int) round( min( max( 0, $channel + ( ( $target - $channel ) * abs( $percent ) ) ), 255 ) );
+			$rgb    .= str_pad( dechex( $channel ), 2, '0', STR_PAD_LEFT );
+		}
+
+		return $rgb;
+	}
+
 	private function persist( array $settings ): void {
-		$toStore = array_intersect_key( $settings, self::DEFAULTS );
+		if ( array_key_exists( 'send_anonymous_usage_data', $settings ) ) {
+			update_option( $this->loggerFlagOption(), $settings['send_anonymous_usage_data'] ? 'yes' : 'no' );
+		}
+
+		$toStore = array_intersect_key( $settings, $this->getExtendedDefaults() );
 		update_option( self::OPTION_KEY, $toStore );
 		$this->loaded = $toStore;
 
 		$this->doAction( 'allcoach:settings:updated', $toStore );
+	}
+
+	/**
+	 * Matches ThemeGrillSDK\Product::get_key() . '_logger_flag', the raw
+	 * option the SDK's Logger module reads to decide whether to send
+	 * anonymous usage data.
+	 */
+	private function loggerFlagOption(): string {
+		$slug = dirname( Constants::pluginBasename() );
+		$key  = str_replace( '-', '_', strtolower( trim( $slug ) ) );
+
+		return $key . '_logger_flag';
 	}
 }

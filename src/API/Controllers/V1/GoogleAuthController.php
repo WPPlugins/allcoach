@@ -11,6 +11,8 @@ use AllCoach\Infrastructure\Google\GoogleCredentialManager;
 use AllCoach\Infrastructure\Google\GoogleOAuthClient;
 use AllCoach\Infrastructure\Google\GoogleTokenManager;
 
+use function AllCoach\Support\maskSecret;
+
 class GoogleAuthController extends RestController {
 
 	protected string $restBase = 'google';
@@ -253,7 +255,7 @@ class GoogleAuthController extends RestController {
 			[
 				'configured' => true,
 				'project_id' => $credentials['project_id'] ?? '',
-				'client_id'  => $this->maskSecret( $credentials['client_id'] ),
+				'client_id'  => maskSecret( $credentials['client_id'] ),
 			]
 		);
 	}
@@ -274,7 +276,7 @@ class GoogleAuthController extends RestController {
 			[
 				'configured' => true,
 				'project_id' => $creds['project_id'] ?? '',
-				'client_id'  => $this->maskSecret( $creds['client_id'] ),
+				'client_id'  => maskSecret( $creds['client_id'] ),
 			]
 		);
 	}
@@ -354,14 +356,6 @@ class GoogleAuthController extends RestController {
 		$response->header( 'Location', $settingsUrl );
 
 		return $response;
-	}
-
-	private function maskSecret( string $value ): string {
-		$len = strlen( $value );
-		if ( $len <= 12 ) {
-			return str_repeat( '*', $len );
-		}
-		return substr( $value, 0, 8 ) . str_repeat( '*', $len - 12 ) . substr( $value, -4 );
 	}
 
 	protected function permCoachOrAdmin(): bool {

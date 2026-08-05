@@ -2,8 +2,9 @@
 /**
  * Login page template.
  *
- * @var string $pageTitle The page title.
- * @var string $error     Error message, if any.
+ * @var string $pageTitle     The page title.
+ * @var string $error         Error message, if any.
+ * @var bool   $passwordReset Whether the user just completed a password reset.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 $accountPageUrl = get_permalink();
 $registerUrl    = $accountPageUrl ? add_query_arg( 'action', 'register', $accountPageUrl ) : '';
+$lostPasswordUrl = $accountPageUrl ? add_query_arg( 'allcoach_action', 'lostpassword', $accountPageUrl ) : '';
 ?>
 <div class="ac-root">
 	<div class="ac-auth">
@@ -19,6 +21,13 @@ $registerUrl    = $accountPageUrl ? add_query_arg( 'action', 'register', $accoun
 				<!-- <h1 class="ac-auth__title"><?php // echo esc_html( $pageTitle ); ?></h1>
 				<p class="ac-auth__subtitle"><?php // esc_html_e( 'Sign in to your account to continue.', 'allcoach' ); ?></p> -->
 			</div>
+
+			<?php if ( ! empty( $passwordReset ) ) : ?>
+				<div class="ac-alert ac-alert--success">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>
+					<span><?php esc_html_e( 'Your password has been reset. Please log in.', 'allcoach' ); ?></span>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( ! empty( $error ) ) : ?>
 				<div class="ac-alert ac-alert--error">
@@ -47,7 +56,7 @@ $registerUrl    = $accountPageUrl ? add_query_arg( 'action', 'register', $accoun
 				<div class="ac-form-group">
 					<div class="ac-auth__label-row">
 						<label class="ac-label" for="ac-password"><?php esc_html_e( 'Password', 'allcoach' ); ?> <span class="ac-req">*</span></label>
-						<a href="<?php echo esc_url( wp_lostpassword_url( $accountPageUrl ) ); ?>" class="ac-auth__forgot">
+						<a href="<?php echo esc_url( $lostPasswordUrl ); ?>" class="ac-auth__forgot">
 							<?php esc_html_e( 'Forgot password?', 'allcoach' ); ?>
 						</a>
 					</div>

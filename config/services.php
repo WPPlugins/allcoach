@@ -9,6 +9,7 @@ use AllCoach\Core\Jobs\JobServiceProvider;
 use AllCoach\Infrastructure\Jobs\ActionSchedulerDispatcher;
 use AllCoach\Infrastructure\Jobs\ActionSchedulerRunner;
 use AllCoach\API\Controllers\V1\ActivitiesController;
+use AllCoach\API\Controllers\V1\AnalyticsController;
 use AllCoach\API\Controllers\V1\ClientsController;
 use AllCoach\API\Controllers\V1\CoachesController;
 use AllCoach\API\Controllers\V1\ModulesController;
@@ -21,6 +22,7 @@ use AllCoach\API\Controllers\V1\AvailabilitiesController;
 use AllCoach\API\Controllers\V1\SectionsController;
 use AllCoach\API\Controllers\V1\ProgramsController;
 use AllCoach\Application\Activity\ActivityProgressQueryService;
+use AllCoach\Application\Analytics\AnalyticsQueryService;
 use AllCoach\Application\Activity\CompleteActivityService;
 use AllCoach\Application\Activity\CreateActivityService;
 use AllCoach\Application\Activity\CreateProgramActivityService;
@@ -28,6 +30,7 @@ use AllCoach\Application\Booking\BookSessionService;
 use AllCoach\Application\Booking\CancelSessionBookingService;
 use AllCoach\Application\Booking\CompleteSessionService;
 use AllCoach\Application\Booking\SessionBookingQueryService;
+use AllCoach\Application\Order\AbandonOrderService;
 use AllCoach\Application\Order\CancelOrderService;
 use AllCoach\Application\Order\ConfirmOrderPaymentService;
 use AllCoach\Application\Order\CreateOrderService;
@@ -50,6 +53,10 @@ use AllCoach\Core\Data\CurrencyData;
 use AllCoach\Core\Data\TimezoneData;
 use AllCoach\Infrastructure\Database\Migrator;
 use AllCoach\Core\CoreServiceProvider;
+use AllCoach\Core\PrivacyServiceProvider;
+use AllCoach\Infrastructure\Database\ConsentRepository;
+use AllCoach\Infrastructure\Privacy\ConsentPolicy;
+use AllCoach\Infrastructure\Privacy\UserDataEraser;
 use AllCoach\Core\Features\FeatureManager;
 use AllCoach\Core\Settings\SettingsManager;
 use AllCoach\Core\I18n\ActivitySchemaTranslator;
@@ -81,6 +88,8 @@ use AllCoach\Infrastructure\Database\OrderItemRepository;
 use AllCoach\Infrastructure\Database\OrderRepository;
 use AllCoach\Infrastructure\Database\SessionBookingRepository;
 use AllCoach\Infrastructure\Payment\OfflinePaymentGateway;
+use AllCoach\Modules\PayPal\PayPalPaymentGateway;
+use AllCoach\Infrastructure\Payment\PaymentGatewayRegistry;
 use AllCoach\Infrastructure\Persistence\ActivityRepository;
 use AllCoach\Infrastructure\Persistence\ActivityTemplateRepository;
 use AllCoach\Infrastructure\Persistence\ClientRepository;
@@ -109,9 +118,13 @@ use AllCoach\API\Controllers\V1\AuthController;
 use AllCoach\API\Controllers\V1\ClientBookingController;
 use AllCoach\API\Controllers\V1\ClientProfileController;
 use AllCoach\Application\Auth\LoginService;
+use AllCoach\Application\Auth\LostPasswordService;
+use AllCoach\Application\Auth\ResetPasswordService;
 
 use AllCoach\Infrastructure\Cart\CartManager;
 use AllCoach\API\Controllers\V1\CartController;
+use AllCoach\Modules\PayPal\PayPalOrderController;
+use AllCoach\Modules\PayPal\PayPalWebhookController;
 
 use AllCoach\Frontend\AccountPages;
 use AllCoach\Frontend\Router as FrontendRouter;
@@ -166,7 +179,18 @@ return [
 	OrderItemRepositoryInterface::class          => autowire( OrderItemRepository::class ),
 	EnrollmentRepositoryInterface::class         => autowire( EnrollmentRepository::class ),
 	SessionBookingRepositoryInterface::class     => autowire( SessionBookingRepository::class ),
-	PaymentGatewayInterface::class               => autowire( OfflinePaymentGateway::class ),
+	OfflinePaymentGateway::class                 => autowire(),
+	PayPalPaymentGateway::class                  => autowire(),
+	PaymentGatewayInterface::class               => factory(
+		function ( \DI\Container $c ) {
+			return new PaymentGatewayRegistry(
+				[
+					$c->get( OfflinePaymentGateway::class ),
+					$c->get( PayPalPaymentGateway::class ),
+				]
+			);
+		}
+	),
 	ProgramCategoriesController::class           => autowire(),
 	SettingsController::class                    => autowire(),
 	ModulesController::class                     => autowire(),
@@ -190,6 +214,7 @@ return [
 	OrderQueryService::class                     => autowire(),
 	ConfirmOrderPaymentService::class            => autowire(),
 	CancelOrderService::class                    => autowire(),
+	AbandonOrderService::class                   => autowire(),
 	BookSessionService::class                    => autowire(),
 	CompleteSessionService::class                => autowire(),
 	CancelSessionBookingService::class           => autowire(),
@@ -200,6 +225,8 @@ return [
 	AvailabilityQueryService::class              => autowire(),
 	DeleteAvailabilityService::class             => autowire(),
 	LoginService::class                          => autowire(),
+	LostPasswordService::class                   => autowire(),
+	ResetPasswordService::class                  => autowire(),
 
 	// -------------------------------------------------------------------------
 	// i18n
@@ -209,6 +236,8 @@ return [
 	// -------------------------------------------------------------------------
 	// API Controllers
 	// -------------------------------------------------------------------------
+	AnalyticsQueryService::class                 => autowire(),
+	AnalyticsController::class                   => autowire(),
 	ProgramsController::class                    => autowire(),
 	ClientsController::class                     => autowire(),
 	CoachesController::class                     => autowire(),
@@ -260,6 +289,8 @@ return [
 	// -------------------------------------------------------------------------
 	CartManager::class                           => autowire(),
 	CartController::class                        => autowire(),
+	PayPalWebhookController::class               => autowire(),
+	PayPalOrderController::class                 => autowire(),
 
 	// -------------------------------------------------------------------------
 	// Frontend
@@ -280,6 +311,14 @@ return [
 	FrontendServiceProvider::class               => autowire(),
 	ApiServiceProvider::class                    => autowire(),
 	CoreServiceProvider::class                   => autowire(),
+	PrivacyServiceProvider::class                => autowire(),
+
+	// -------------------------------------------------------------------------
+	// Privacy / GDPR
+	// -------------------------------------------------------------------------
+	ConsentRepository::class                     => autowire(),
+	ConsentPolicy::class                         => autowire(),
+	UserDataEraser::class                        => autowire(),
 
 	// -------------------------------------------------------------------------
 	// Module Loader / Registry

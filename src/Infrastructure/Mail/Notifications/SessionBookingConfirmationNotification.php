@@ -47,14 +47,36 @@ class SessionBookingConfirmationNotification {
 		}
 
 		return [
-			'client_name'    => $client->getName(),
-			'program_name'   => $program->getTitle(),
-			'scheduled_date' => $session->getScheduledDate(),
-			'start_time'     => $session->getStartTime(),
-			'end_time'       => $session->getEndTime(),
-			'meeting_url'    => $meetingUrl,
-			'site_name'      => get_bloginfo( 'name' ),
-			'site_url'       => home_url(),
+			'client_name'     => $client->getName(),
+			'program_name'    => $program->getTitle(),
+			'scheduled_date'  => $session->getScheduledDate(),
+			'start_time'      => $session->getStartTime(),
+			'end_time'        => $session->getEndTime(),
+			'meeting_url'     => $meetingUrl,
+			'meeting_details' => $this->buildMeetingDetails( $session ),
+			'site_name'       => get_bloginfo( 'name' ),
+			'site_url'        => home_url(),
 		];
+	}
+
+	/**
+	 * Meeting line, adapted to the booking's meeting type: an in-person location
+	 * for face-to-face bookings, otherwise a join link (or a placeholder when the
+	 * link isn't available yet).
+	 */
+	private function buildMeetingDetails( SessionBooking $session ): string {
+		if ( $session->getMeetingType()->isFaceToFace() ) {
+			$location = (string) $session->getLocation();
+			$value    = $location !== '' ? $location : __( 'To be provided', 'allcoach' );
+			/* translators: %s: in-person meeting location. */
+			return sprintf( __( 'Location: %s', 'allcoach' ), esc_html( $value ) );
+		}
+
+		$url = (string) $session->getMeetingUrl();
+		$value = $url !== ''
+			? sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $url ) )
+			: esc_html__( 'To be provided', 'allcoach' );
+		/* translators: %s: meeting join link. */
+		return sprintf( __( 'Join via: %s', 'allcoach' ), $value );
 	}
 }

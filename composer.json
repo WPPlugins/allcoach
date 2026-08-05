@@ -6,7 +6,8 @@
       "AllCoach\\": "src/"
     },
     "files": [
-      "src/Support/helpers.php"
+      "src/Support/helpers.php",
+      "vendor/themegrill/themegrill-sdk/load.php"
     ]
   },
   "require": {
@@ -15,7 +16,8 @@
     "nesbot/carbon": "^3.11",
     "woocommerce/action-scheduler": "^3.9",
     "google/apiclient": "^2.19",
-    "google/auth": "^1.50"
+    "google/auth": "^1.50",
+    "themegrill/themegrill-sdk": "dev-main"
   },
   "require-dev": {
     "squizlabs/php_codesniffer": "^3.11",

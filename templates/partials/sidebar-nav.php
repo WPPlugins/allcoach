@@ -43,6 +43,16 @@ $navItems = [
 	],
 ];
 
+/**
+ * Filters the client account navigation items. Addons (e.g. Pro) append their
+ * own tabs here; each item is [ 'label', 'url', 'endpoint', 'icon' (SVG),
+ * optional 'also' => string[] of endpoints that should keep it active ].
+ *
+ * @param array    $navItems  The nav items.
+ * @param callable $routerUrl URL generator: $routerUrl( 'endpoint' ).
+ */
+$navItems = apply_filters( 'allcoach:account:nav_items', $navItems, $routerUrl );
+
 $firstName = $currentUser->first_name;
 $lastName  = $currentUser->last_name;
 $fullName  = trim( "$firstName $lastName" ) ?: $currentUser->display_name;

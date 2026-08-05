@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Constants {
 
-	public const VERSION         = '1.0.3';
+	public const VERSION         = '1.1.1';
 	public const TEXT_DOMAIN     = 'allcoach';
 	public const MIN_PHP_VERSION = '8.0';
 	public const MIN_WP_VERSION  = '6.5';
@@ -49,6 +49,14 @@ final class Constants {
 
 	public static function pluginBasename(): string {
 		return self::$pluginBasename ?? '';
+	}
+
+	/**
+	 * Matches ThemeGrillSDK\Product::get_key() - the sanitized product key
+	 * used for SDK filter/option names (e.g. '{key}_logger_data', '{key}_logger_flag').
+	 */
+	public static function productKey(): string {
+		return str_replace( '-', '_', strtolower( trim( dirname( self::pluginBasename() ) ) ) );
 	}
 
 	public static function environment(): string {

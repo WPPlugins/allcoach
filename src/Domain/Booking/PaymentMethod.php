@@ -9,9 +9,11 @@ defined( 'ABSPATH' ) || exit;
 class PaymentMethod {
 
 	private const OFFLINE = 'offline';
+	private const PAYPAL  = 'paypal';
 
 	private const VALID_METHODS = [
 		self::OFFLINE,
+		self::PAYPAL,
 	];
 
 	private string $value;
@@ -29,6 +31,10 @@ class PaymentMethod {
 		return new self( self::OFFLINE );
 	}
 
+	public static function paypal(): self {
+		return new self( self::PAYPAL );
+	}
+
 	public static function fromString( string $value ): self {
 		return new self( $value );
 	}
@@ -39,6 +45,10 @@ class PaymentMethod {
 
 	public function isOffline(): bool {
 		return $this->value === self::OFFLINE;
+	}
+
+	public function isPaypal(): bool {
+		return $this->value === self::PAYPAL;
 	}
 
 	public function equals( PaymentMethod $other ): bool {

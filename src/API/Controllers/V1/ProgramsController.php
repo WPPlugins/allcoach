@@ -13,6 +13,7 @@ use AllCoach\Core\Data\CurrencyData;
 use AllCoach\Application\Program\ProgramDTO;
 use AllCoach\Application\Program\SyncProgramSessionService;
 use AllCoach\Core\Settings\SettingsManager;
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Enrollment\EnrollmentRepository;
 use AllCoach\Domain\Program\Program;
 use AllCoach\Domain\Program\ProgramDuration;
@@ -145,6 +146,27 @@ class ProgramsController extends RestController {
 		return $this->canCreate( 'allcoach_program' );
 	}
 
+	/**
+	 * @param array<string, mixed> $data
+	 */
+	private function validateMeetingFields( array $data ): bool|\WP_Error {
+		$meetingType = $data['meeting_type'] ?? 'google_meet';
+
+		if ( $meetingType === 'custom_url' && empty( $data['custom_meeting_url'] ) ) {
+			return $this->errorResponse(
+				__( 'A meeting URL is required when meeting type is Custom URL.', 'allcoach' )
+			);
+		}
+
+		if ( $meetingType === 'face_to_face' && empty( $data['meeting_location'] ) ) {
+			return $this->errorResponse(
+				__( 'A location is required when meeting type is Face to Face.', 'allcoach' )
+			);
+		}
+
+		return true;
+	}
+
 	public function getPrograms( \WP_REST_Request $request ): \WP_REST_Response {
 		$page    = max( 1, (int) ( $request->get_param( 'page' ) ?? 1 ) );
 		$perPage = min( 100, max( 1, (int) ( $request->get_param( 'per_page' ) ?? 20 ) ) );
@@ -229,6 +251,11 @@ class ProgramsController extends RestController {
 			return $validation;
 		}
 
+		$meetingValidation = $this->validateMeetingFields( $data );
+		if ( is_wp_error( $meetingValidation ) ) {
+			return $meetingValidation;
+		}
+
 		$data['coach_id']       = get_current_user_id();
 		$data['price_currency'] = $this->settingsManager->get( 'currency' );
 		try {
@@ -259,6 +286,20 @@ class ProgramsController extends RestController {
 			return $this->forbiddenResponse();
 		}
 		$body = $request->get_json_params() ?? [];
+
+		$effectiveMeetingType = array_key_exists( 'meeting_type', $body ) ? $body['meeting_type'] : $program->getMeetingType()->getValue();
+		$effectiveCustomUrl   = array_key_exists( 'custom_meeting_url', $body ) ? $body['custom_meeting_url'] : $program->getCustomMeetingUrl();
+		$effectiveLocation    = array_key_exists( 'meeting_location', $body ) ? $body['meeting_location'] : $program->getMeetingLocation();
+		$meetingValidation    = $this->validateMeetingFields(
+			[
+				'meeting_type'       => $effectiveMeetingType,
+				'custom_meeting_url' => $effectiveCustomUrl,
+				'meeting_location'   => $effectiveLocation,
+			]
+		);
+		if ( is_wp_error( $meetingValidation ) ) {
+			return $meetingValidation;
+		}
 
 		try {
 			$this->applyProgramUpdates( $program, $body, $request );
@@ -300,6 +341,13 @@ class ProgramsController extends RestController {
 		}
 		if ( array_key_exists( 'max_enrollments', $body ) ) {
 			$program->setMaxEnrollments( (int) $request->get_param( 'max_enrollments' ) );
+		}
+		if ( array_key_exists( 'meeting_type', $body ) || array_key_exists( 'custom_meeting_url', $body ) || array_key_exists( 'meeting_location', $body ) ) {
+			$program->setMeeting(
+				array_key_exists( 'meeting_type', $body ) ? MeetingType::fromString( (string) $request->get_param( 'meeting_type' ) ) : $program->getMeetingType(),
+				array_key_exists( 'custom_meeting_url', $body ) ? (string) $request->get_param( 'custom_meeting_url' ) : $program->getCustomMeetingUrl(),
+				array_key_exists( 'meeting_location', $body ) ? (string) $request->get_param( 'meeting_location' ) : $program->getMeetingLocation(),
+			);
 		}
 		if ( array_key_exists( 'thumbnail_id', $body ) ) {
 			$program->setThumbnailId( (int) $request->get_param( 'thumbnail_id' ) );
@@ -366,6 +414,9 @@ class ProgramsController extends RestController {
 			'sessions_duration' => $this->sessionRepository->totalDurationByProgram( $programId ),
 			'thumbnail_id'      => $program->getThumbnailId(),
 			'featured_image'    => getAttachmentImages( $program->getThumbnailId() ),
+			'meeting_type'       => $program->getMeetingType()->getValue(),
+			'custom_meeting_url' => $program->getCustomMeetingUrl(),
+			'meeting_location'   => $program->getMeetingLocation(),
 		];
 	}
 
@@ -453,6 +504,19 @@ class ProgramsController extends RestController {
 			'session_repetition_count' => $this->argInteger(
 				description: __( 'Number of times the session repeats (count).', 'allcoach' ),
 				min:         1,
+			),
+			'meeting_type'             => $this->argEnum(
+				description: __( 'How sessions for this program are conducted.', 'allcoach' ),
+				values:      MeetingType::all(),
+				default:     'google_meet',
+			),
+			'custom_meeting_url'       => $this->argString(
+				description: __( 'Meeting URL to use when meeting_type is custom_url.', 'allcoach' ),
+				sanitize:    'esc_url_raw',
+			),
+			'meeting_location'        => $this->argString(
+				description: __( 'Location/instructions to use when meeting_type is face_to_face.', 'allcoach' ),
+				sanitize:    'sanitize_textarea_field',
 			),
 		];
 	}
@@ -643,6 +707,22 @@ class ProgramsController extends RestController {
 					'description' => __( 'If true, remove the program session (update only).', 'allcoach' ),
 					'type'        => 'boolean',
 					'context'     => [ 'edit' ],
+				],
+				'meeting_type'             => [
+					'description' => __( 'How sessions for this program are conducted.', 'allcoach' ),
+					'type'        => 'string',
+					'enum'        => MeetingType::all(),
+					'context'     => [ 'view', 'edit' ],
+				],
+				'custom_meeting_url'       => [
+					'description' => __( 'Meeting URL used when meeting_type is custom_url.', 'allcoach' ),
+					'type'        => [ 'string', 'null' ],
+					'context'     => [ 'view', 'edit' ],
+				],
+				'meeting_location'        => [
+					'description' => __( 'Location/instructions used when meeting_type is face_to_face.', 'allcoach' ),
+					'type'        => [ 'string', 'null' ],
+					'context'     => [ 'view', 'edit' ],
 				],
 				'featured_image'           => [
 					'description' => __( 'Program featured image.', 'allcoach' ),

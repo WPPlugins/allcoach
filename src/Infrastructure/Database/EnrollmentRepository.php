@@ -172,9 +172,15 @@ class EnrollmentRepository implements EnrollmentRepositoryInterface {
 	public function countActiveByProgram( int $programId ): int {
 		global $wpdb;
 
+		$itemsTable  = $wpdb->prefix . 'allcoach_order_items';
+		$ordersTable = $wpdb->prefix . 'allcoach_orders';
+
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$this->table} WHERE program_id = %d AND  status IN ('active', 'complete') AND is_demo = '0'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT COUNT(*) FROM {$this->table} e
+				INNER JOIN {$itemsTable} oi ON oi.id = e.order_item_id
+				INNER JOIN {$ordersTable} o ON o.id = oi.order_id
+				WHERE e.program_id = %d AND e.status IN ('active', 'complete') AND e.is_demo = '0' AND o.status = 'paid'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$programId
 			)
 		);
@@ -203,12 +209,53 @@ class EnrollmentRepository implements EnrollmentRepositoryInterface {
 	}
 
 	public function hasActiveEnrollment( int $userId, int $programId ): bool {
-		return $this->findByUserAndProgram( $userId, $programId ) !== null;
+		global $wpdb;
+
+		$itemsTable  = $wpdb->prefix . 'allcoach_order_items';
+		$ordersTable = $wpdb->prefix . 'allcoach_orders';
+
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$this->table} e
+				INNER JOIN {$itemsTable} oi ON oi.id = e.order_item_id
+				INNER JOIN {$ordersTable} o ON o.id = oi.order_id
+				WHERE e.user_id = %d AND e.program_id = %d AND e.status = 'active' AND o.status = 'paid'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$userId,
+				$programId
+			)
+		);
+
+		return $count > 0;
+	}
+
+	public function isOrderPaid( int $enrollmentId ): bool {
+		global $wpdb;
+
+		$itemsTable  = $wpdb->prefix . 'allcoach_order_items';
+		$ordersTable = $wpdb->prefix . 'allcoach_orders';
+
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$this->table} e
+				INNER JOIN {$itemsTable} oi ON oi.id = e.order_item_id
+				INNER JOIN {$ordersTable} o ON o.id = oi.order_id
+				WHERE e.id = %d AND o.status = 'paid'", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$enrollmentId
+			)
+		);
+
+		return $count > 0;
 	}
 
 	public function delete( int $id ): bool {
 		global $wpdb;
 		return $wpdb->delete( $this->table, [ 'id' => $id ], [ '%d' ] ) !== false;
+	}
+
+	public function deleteByUser( int $userId ): int {
+		global $wpdb;
+		$result = $wpdb->delete( $this->table, [ 'user_id' => $userId ], [ '%d' ] );
+		return $result !== false ? $result : 0;
 	}
 
 	private function hydrate( array $row ): Enrollment {

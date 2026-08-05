@@ -105,6 +105,10 @@ class ClientBookingController extends RestController {
 						'timezone'       => $this->argString(
 							description: __( 'Client timezone (IANA identifier, e.g. America/New_York).', 'allcoach' ),
 						),
+						'notes'          => $this->argString(
+							description: __( 'Optional note from the client about this session.', 'allcoach' ),
+							maxLength: 1000,
+						),
 					],
 				],
 			]
@@ -138,7 +142,7 @@ class ClientBookingController extends RestController {
 			return $this->notFoundResponse( __( 'Enrollment', 'allcoach' ) );
 		}
 
-		if ( ! $enrollment->isActive() ) {
+		if ( ! $enrollment->isActive() || ! $this->enrollmentRepository->isOrderPaid( $enrollmentId ) ) {
 			return $this->errorResponse( __( 'This enrollment is not active.', 'allcoach' ) );
 		}
 
@@ -183,6 +187,10 @@ class ClientBookingController extends RestController {
 		$enrollment = $this->enrollmentRepository->findById( $enrollmentId );
 		if ( ! $enrollment || $enrollment->getUserId() !== get_current_user_id() ) {
 			return $this->notFoundResponse( __( 'Enrollment', 'allcoach' ) );
+		}
+
+		if ( ! $enrollment->isActive() || ! $this->enrollmentRepository->isOrderPaid( $enrollmentId ) ) {
+			return $this->errorResponse( __( 'This enrollment is not active.', 'allcoach' ) );
 		}
 
 		$program = $this->programRepository->findById( $enrollment->getProgramId() );

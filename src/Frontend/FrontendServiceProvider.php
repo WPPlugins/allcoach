@@ -6,9 +6,11 @@ namespace AllCoach\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Application\Order\OrderQueryService;
 use AllCoach\Core\Container;
 use AllCoach\Core\ServiceProvider;
 use AllCoach\Core\Settings\SettingsManager;
+use AllCoach\Domain\Order\OrderFilter;
 use AllCoach\Domain\Program\ProgramRepository;
 use AllCoach\Domain\Session\SessionRepository;
 use AllCoach\Frontend\Controllers\AuthController;
@@ -17,6 +19,7 @@ use AllCoach\Frontend\Controllers\DashboardController;
 use AllCoach\Frontend\Controllers\ProfileController;
 use AllCoach\Frontend\Controllers\ProgramController;
 use AllCoach\Infrastructure\Cart\CartManager;
+use AllCoach\Infrastructure\Privacy\ConsentPolicy;
 use AllCoach\Modules\Demo\DemoClientManager;
 use AllCoach\Support\AssetManager;
 use AllCoach\Support\TemplateLoader;
@@ -44,7 +47,9 @@ class FrontendServiceProvider implements ServiceProvider {
 		private readonly SettingsManager $settingsManager,
 		private readonly ProgramRepository $programRepository,
 		private readonly SessionRepository $sessionRepository,
-		private readonly DemoClientManager $demoClientManager
+		private readonly DemoClientManager $demoClientManager,
+		private readonly ConsentPolicy $consentPolicy,
+		private readonly OrderQueryService $orderQueryService
 	) {}
 
 	public function register( ContainerBuilder $builder ): void {}
@@ -57,6 +62,7 @@ class FrontendServiceProvider implements ServiceProvider {
 		$this->addAction( 'template_redirect', [ $this, 'handleAddToCart' ] );
 		$this->addAction( 'allcoach:enqueue-assets:frontend', [ $this, 'enqueueAssets' ] );
 		$this->addAction( 'wp_head', [ $this, 'noIndex' ] );
+		$this->addAction( 'wp_head', [ $this, 'printDynamicColorStyles' ], 100 );
 		$this->addAction(
 			'wp_footer',
 			fn() => $this->templateLoader->loadTemplate(
@@ -158,6 +164,19 @@ class FrontendServiceProvider implements ServiceProvider {
 			}
 		}
 
+		$pendingOrder = null;
+		if ( $isLoggedIn && $program ) {
+			$pendingOrders = $this->orderQueryService->findWithFilter(
+				new OrderFilter( clientId: get_current_user_id(), programId: $program->getId(), status: 'pending' )
+			);
+			foreach ( $pendingOrders as $order ) {
+				if ( $order->paymentMethod === 'paypal' ) {
+					$pendingOrder = $order;
+					break;
+				}
+			}
+		}
+
 		$currency       = (string) $this->settingsManager->get( 'currency' );
 		$enabledMethods = $this->settingsManager->getEnabledPaymentMethods();
 		$paymentMethods = array_map(
@@ -176,6 +195,7 @@ class FrontendServiceProvider implements ServiceProvider {
 				'user'             => $user,
 				'cartItem'         => $firstItem,
 				'program'          => $program,
+				'pendingOrder'     => $pendingOrder,
 				'sessionCount'     => $sessionCount,
 				'sessionMinutes'   => $sessionMinutes,
 				'currency'         => $currency,
@@ -186,6 +206,8 @@ class FrontendServiceProvider implements ServiceProvider {
 				'nonce'            => wp_create_nonce( 'wp_rest' ),
 				'checkoutEndpoint' => rest_url( 'allcoach/v1/orders/checkout' ),
 				'guestEndpoint'    => rest_url( 'allcoach/v1/orders/guest-checkout' ),
+				'consentRequired'  => $this->consentPolicy->isRequired(),
+				'consentLabel'     => $this->consentPolicy->label(),
 			]
 		);
 	}
@@ -198,35 +220,52 @@ class FrontendServiceProvider implements ServiceProvider {
 		$checkoutData = $this->applyFilters(
 			'allcoach:checkout:script_data',
 			[
-				'nonce'            => wp_create_nonce( 'wp_rest' ),
-				'currentUserId'    => get_current_user_id(),
-				'userEmail'        => is_user_logged_in() ? wp_get_current_user()->user_email : '',
-				'checkoutEndpoint' => rest_url( 'allcoach/v1/orders/checkout' ),
-				'guestEndpoint'    => rest_url( 'allcoach/v1/orders/guest-checkout' ),
-				'i18n'             => [
-					'firstNameRequired' => __( 'First name is required.', 'allcoach' ),
-					'lastNameRequired'  => __( 'Last name is required.', 'allcoach' ),
-					'emailRequired'     => __( 'Email is required.', 'allcoach' ),
-					'emailInvalid'      => __( 'Invalid email.', 'allcoach' ),
-					'genericError'      => __( 'Something went wrong. Please try again.', 'allcoach' ),
-					'processing'        => __( 'Processing...', 'allcoach' ),
-					'placeOrder'        => __( 'Place Order', 'allcoach' ),
-					'orderReceived'     => __( 'Thanks! Your order is received.', 'allcoach' ),
+				'nonce'               => wp_create_nonce( 'wp_rest' ),
+				'currentUserId'       => get_current_user_id(),
+				'userEmail'           => is_user_logged_in() ? wp_get_current_user()->user_email : '',
+				'checkoutEndpoint'    => rest_url( 'allcoach/v1/orders/checkout' ),
+				'guestEndpoint'       => rest_url( 'allcoach/v1/orders/guest-checkout' ),
+				'paypalClientId'      => (string) $this->settingsManager->get( 'payment_paypal_client_id' ),
+				'paypalPaymentAction' => (string) $this->settingsManager->get( 'payment_paypal_payment_action' ),
+				'paypalSandbox'       => (bool) $this->settingsManager->get( 'payment_paypal_sandbox' ),
+				'currency'            => (string) $this->settingsManager->get( 'currency' ),
+				'consent'             => $this->consentPolicy->toScriptData(),
+				'i18n'                => [
+					'firstNameRequired'  => __( 'First name is required.', 'allcoach' ),
+					'lastNameRequired'   => __( 'Last name is required.', 'allcoach' ),
+					'emailRequired'      => __( 'Email is required.', 'allcoach' ),
+					'emailInvalid'       => __( 'Invalid email.', 'allcoach' ),
+					'consentRequired'    => __( 'Please accept the privacy policy to continue.', 'allcoach' ),
+					'genericError'       => __( 'Something went wrong. Please try again.', 'allcoach' ),
+					'paypalUnavailable'  => __( 'PayPal is not configured. Please choose another payment method or contact the site administrator.', 'allcoach' ),
+					'processing'         => __( 'Processing...', 'allcoach' ),
+					'placeOrder'         => __( 'Place Order', 'allcoach' ),
+					'orderReceived'      => __( 'Thanks! Your order is received.', 'allcoach' ),
 					/* translators: 1: client first name, 2: program title */
-					'tyMessage'         => __(
+					'tyMessagePending'   => __(
 						'Thanks, %1$s! Your enrollment for %2$s is pending payment confirmation. Check your email for payment instructions.',
 						'allcoach'
 					),
+					/* translators: 1: client first name, 2: program title */
+					'tyMessageConfirmed' => __(
+						'Thanks, %1$s! Your enrollment for %2$s is confirmed. You can now access your program from your dashboard.',
+						'allcoach'
+					),
 					/* translators: %s: client email address */
-					'tyNote'            => __(
+					'tyNotePending'      => __(
 						'Confirmation sent to %s. Your coach will verify payment and activate your program within 24 hours.',
 						'allcoach'
 					),
-					'orderId'           => __( 'Order ID', 'allcoach' ),
-					'program'           => __( 'Program', 'allcoach' ),
-					'payment'           => __( 'Payment', 'allcoach' ),
-					'status'            => __( 'Status', 'allcoach' ),
-					'total'             => __( 'Total', 'allcoach' ),
+					/* translators: %s: client email address */
+					'tyNoteConfirmed'    => __(
+						'A confirmation email has been sent to %s.',
+						'allcoach'
+					),
+					'orderId'            => __( 'Order ID', 'allcoach' ),
+					'program'            => __( 'Program', 'allcoach' ),
+					'payment'            => __( 'Payment', 'allcoach' ),
+					'status'             => __( 'Status', 'allcoach' ),
+					'total'              => __( 'Total', 'allcoach' ),
 				],
 			]
 		);
@@ -254,7 +293,15 @@ class FrontendServiceProvider implements ServiceProvider {
 			$this->doAction( 'allcoach:account:before_login' );
 
 			$controller = $this->container->get( AuthController::class );
-			$controller->login();
+			// Namespaced param so it can't collide with wp-login.php / other login plugins.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, no state change.
+			$action = isset( $_GET['allcoach_action'] ) ? sanitize_key( wp_unslash( $_GET['allcoach_action'] ) ) : '';
+
+			match ( $action ) {
+				'lostpassword' => $controller->lostPassword(),
+				'resetpass'    => $controller->resetPassword(),
+				default        => $controller->login(),
+			};
 
 			return (string) ob_get_clean();
 		}
@@ -360,5 +407,50 @@ class FrontendServiceProvider implements ServiceProvider {
 		if ( $endpoint !== '' ) {
 			echo '<meta name="robots" content="noindex, nofollow" />' . "\n";
 		}
+	}
+
+	/**
+	 * Overrides the --ac-primary/--ac-button custom properties, but only when
+	 * an admin has actually changed them away from the defaults. Printed at a
+	 * late wp_head priority so it wins the cascade regardless of which
+	 * AllCoach stylesheet is loaded on the current page. The default palette
+	 * in tokens/colors.pcss is hand-tuned in OKLCH space (light/mid shades
+	 * aren't a uniform RGB blend of the base color), so leaving it untouched
+	 * at defaults avoids a subtly-off approximation for every site that
+	 * hasn't customized its colors.
+	 */
+	public function printDynamicColorStyles(): void {
+		$defaults    = $this->settingsManager->getDefaults();
+		$primary     = (string) $this->settingsManager->get( 'primary_color' );
+		$button      = (string) $this->settingsManager->get( 'button_color' );
+		$buttonHover = (string) $this->settingsManager->get( 'button_hover_color' );
+
+		$declarations = [];
+
+		if ( $primary !== '' && $primary !== $defaults['primary_color'] ) {
+			$declarations['--ac-primary']       = $primary;
+			$declarations['--ac-primary-hover'] = SettingsManager::colorLuminance( $primary, -0.15 );
+			$declarations['--ac-primary-mid']   = SettingsManager::colorLuminance( $primary, 0.55 );
+			$declarations['--ac-primary-light'] = SettingsManager::colorLuminance( $primary, 0.85 );
+		}
+
+		if (
+			( $button !== '' && $button !== $defaults['button_color'] ) ||
+			( $buttonHover !== '' && $buttonHover !== $defaults['button_hover_color'] )
+		) {
+			$declarations['--ac-button']       = $button;
+			$declarations['--ac-button-hover'] = $buttonHover;
+		}
+
+		if ( $declarations === [] ) {
+			return;
+		}
+
+		$css = '';
+		foreach ( $declarations as $property => $value ) {
+			$css .= sprintf( '%s:%s;', $property, esc_attr( $value ) );
+		}
+
+		printf( '<style id="allcoach-dynamic-colors">:root{%s}</style>' . "\n", $css );
 	}
 }

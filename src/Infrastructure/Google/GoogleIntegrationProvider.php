@@ -35,6 +35,10 @@ class GoogleIntegrationProvider implements ServiceProviderInterface {
 	}
 
 	public function onSessionBooked( SessionBooking $session ): void {
+		if ( ! $session->getMeetingType()->isGoogleMeet() ) {
+			return;
+		}
+
 		if ( ! $this->oauthClient->isConfigured() ) {
 			return;
 		}

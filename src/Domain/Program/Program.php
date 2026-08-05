@@ -6,6 +6,7 @@ namespace AllCoach\Domain\Program;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Shared\Entity;
 use Carbon\CarbonImmutable;
 
@@ -22,6 +23,9 @@ class Program extends Entity {
 	private CarbonImmutable $createdAt;
 	private ?CarbonImmutable $updatedAt = null;
 	private ?int $thumbnailId           = null;
+	private MeetingType $meetingType;
+	private ?string $customMeetingUrl = null;
+	private ?string $meetingLocation  = null;
 
 	public function __construct(
 		string $title,
@@ -31,7 +35,10 @@ class Program extends Entity {
 		int $maxEnrollments = 0,
 		bool $isActive = true,
 		?int $coachId = null,
-		?int $thumbnailId = null
+		?int $thumbnailId = null,
+		?MeetingType $meetingType = null,
+		?string $customMeetingUrl = null,
+		?string $meetingLocation = null
 	) {
 		$this->setTitle( $title );
 		$this->description = $description;
@@ -42,6 +49,7 @@ class Program extends Entity {
 		$this->coachId     = $coachId;
 		$this->createdAt   = CarbonImmutable::now();
 		$this->thumbnailId = $thumbnailId;
+		$this->setMeeting( $meetingType ?? MeetingType::googleMeet(), $customMeetingUrl, $meetingLocation );
 	}
 
 	public function getCoachId(): ?int {
@@ -144,9 +152,12 @@ class Program extends Entity {
 		?int $coachId,
 		?int $thumbnailId,
 		CarbonImmutable $createdAt,
-		?CarbonImmutable $updatedAt
+		?CarbonImmutable $updatedAt,
+		?MeetingType $meetingType = null,
+		?string $customMeetingUrl = null,
+		?string $meetingLocation = null
 	): self {
-		$program            = new self( $title, $description, $duration, $price, $maxEnrollments, $isActive, $coachId, $thumbnailId );
+		$program            = new self( $title, $description, $duration, $price, $maxEnrollments, $isActive, $coachId, $thumbnailId, $meetingType, $customMeetingUrl, $meetingLocation );
 		$program->id        = $id;
 		$program->createdAt = $createdAt;
 		$program->updatedAt = $updatedAt;
@@ -170,21 +181,50 @@ class Program extends Entity {
 		return $this->thumbnailId;
 	}
 
+	public function getMeetingType(): MeetingType {
+		return $this->meetingType;
+	}
+
+	public function getCustomMeetingUrl(): ?string {
+		return $this->customMeetingUrl;
+	}
+
+	public function getMeetingLocation(): ?string {
+		return $this->meetingLocation;
+	}
+
+	public function setMeeting( MeetingType $meetingType, ?string $customMeetingUrl, ?string $meetingLocation ): void {
+		if ( $meetingType->isCustomUrl() && empty( $customMeetingUrl ) ) {
+			throw new \InvalidArgumentException( 'Custom meeting URL is required for the custom_url meeting type.' );
+		}
+		if ( $meetingType->isFaceToFace() && empty( $meetingLocation ) ) {
+			throw new \InvalidArgumentException( 'Meeting location is required for the face_to_face meeting type.' );
+		}
+
+		$this->meetingType       = $meetingType;
+		$this->customMeetingUrl  = $meetingType->isCustomUrl() ? $customMeetingUrl : null;
+		$this->meetingLocation   = $meetingType->isFaceToFace() ? $meetingLocation : null;
+		$this->touch();
+	}
+
 	public function toArray(): array {
 		return [
-			'id'              => $this->id,
-			'title'           => $this->title,
-			'description'     => $this->description,
-			'duration'        => $this->duration->toArray(),
-			'price'           => [
+			'id'                 => $this->id,
+			'title'              => $this->title,
+			'description'        => $this->description,
+			'duration'           => $this->duration->toArray(),
+			'price'              => [
 				'amount'  => $this->price,
 				'is_free' => $this->isFree(),
 			],
-			'max_enrollments' => $this->maxEnrollments,
-			'is_active'       => $this->isActive(),
-			'coach_id'        => $this->coachId,
-			'created_at'      => $this->createdAt->format( 'Y-m-d H:i:s' ),
-			'updated_at'      => $this->updatedAt?->format( 'Y-m-d H:i:s' ),
+			'max_enrollments'    => $this->maxEnrollments,
+			'is_active'          => $this->isActive(),
+			'coach_id'           => $this->coachId,
+			'meeting_type'       => $this->meetingType->getValue(),
+			'custom_meeting_url' => $this->customMeetingUrl,
+			'meeting_location'   => $this->meetingLocation,
+			'created_at'         => $this->createdAt->format( 'Y-m-d H:i:s' ),
+			'updated_at'         => $this->updatedAt?->format( 'Y-m-d H:i:s' ),
 		];
 	}
 }

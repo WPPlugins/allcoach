@@ -10,6 +10,7 @@ use AllCoach\Domain\Client\Client;
 use AllCoach\Domain\Client\ClientFilter;
 use AllCoach\Domain\Client\ClientRepository;
 use AllCoach\Domain\Client\ClientStatus;
+use Carbon\CarbonImmutable;
 
 class ClientQueryService {
 
@@ -55,5 +56,12 @@ class ClientQueryService {
 
 	public function getActiveCount(): int {
 		return $this->repository->countWithFilter( new ClientFilter( status: ClientStatus::active() ) );
+	}
+
+	/**
+	 * Clients registered within the last $days days — used for the "new clients" admin menu badge.
+	 */
+	public function getNewCount( int $days = 7 ): int {
+		return $this->repository->countRegisteredSince( CarbonImmutable::now()->subDays( $days ) );
 	}
 }

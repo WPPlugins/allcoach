@@ -39,10 +39,11 @@ $templateLoader = \AllCoach\Plugin::getInstance()->getContainer()->get( \AllCoac
 	<div class="ac-card ac-card--padded" style="padding:0 1.1rem">
 		<?php foreach ( $enrollments as $enrollment ) : ?>
 			<?php
-			$status    = $enrollment->status;
-			$isActive  = $status === 'confirmed';
-			$isPending = $status === 'pending';
-			$progress  = $progressMap[ $enrollment->programId ] ?? null;
+			$status      = $enrollment->status;
+			$isActive    = $status === 'confirmed';
+			$isPending   = $status === 'pending';
+			$isCancelled = $status === 'cancelled';
+			$progress    = $progressMap[ $enrollment->programId ] ?? null;
 			$completed = $progress['completed'] ?? 0;
 			$total     = $progress['total'] ?? 0;
 			?>
@@ -54,20 +55,13 @@ $templateLoader = \AllCoach\Plugin::getInstance()->getContainer()->get( \AllCoac
 					<div class="ac-prog-row__meta">
 						<?php if ( $isPending ) : ?>
 							<?php esc_html_e( 'Awaiting payment confirmation', 'allcoach' ); ?>
-						<?php elseif ( $isActive ) : ?>
-							<?php
-							printf(
-								/* translators: 1: completed count, 2: total count */
-								esc_html__( '%1$d of %2$d completed', 'allcoach' ),
-								(int) $completed,
-								(int) $total
-							);
-							?>
+						<?php elseif ( $isCancelled ) : ?>
+							<?php esc_html_e( 'Order cancelled', 'allcoach' ); ?>
 						<?php else : ?>
 							<?php
 							printf(
 								/* translators: 1: completed count, 2: total count */
-								esc_html__( 'Completed · %1$d/%2$d', 'allcoach' ),
+								esc_html__( '%1$d of %2$d completed', 'allcoach' ),
 								(int) $completed,
 								(int) $total
 							);
@@ -77,10 +71,10 @@ $templateLoader = \AllCoach\Plugin::getInstance()->getContainer()->get( \AllCoac
 				</div>
 				<?php if ( $isPending ) : ?>
 					<span class="ac-pill ac-pill--warning"><?php esc_html_e( 'Pending', 'allcoach' ); ?></span>
-				<?php elseif ( $isActive ) : ?>
-					<span class="ac-pill ac-pill--active"><?php esc_html_e( 'Active', 'allcoach' ); ?></span>
+				<?php elseif ( $isCancelled ) : ?>
+					<span class="ac-pill ac-pill--cancelled"><?php esc_html_e( 'Cancelled', 'allcoach' ); ?></span>
 				<?php else : ?>
-					<span class="ac-pill ac-pill--inactive"><?php esc_html_e( 'Completed', 'allcoach' ); ?></span>
+					<span class="ac-pill ac-pill--active"><?php esc_html_e( 'Active', 'allcoach' ); ?></span>
 				<?php endif; ?>
 				<a href="<?php echo esc_url( $routerUrl( 'programs', $enrollment->programId ) ); ?>" class="ac-btn ac-btn--ghost ac-btn--sm">
 					<?php esc_html_e( 'View', 'allcoach' ); ?>

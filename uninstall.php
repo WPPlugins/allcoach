@@ -13,12 +13,21 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		return;
 	}
 
+	// Every table any AllCoach migration can create, Pro's included: opting into
+	// delete_data_on_uninstall is an explicit request to leave nothing behind, and
+	// a site that once ran Pro still has those tables after reverting to Free.
+	// DROP TABLE IF EXISTS makes the Pro entries a no-op when they were never made.
+	// This file is shared with the Pro repo — keep both copies identical.
 	$tables = [
+		$wpdb->prefix . 'allcoach_consents',
 		$wpdb->prefix . 'allcoach_activity_completions',
 		$wpdb->prefix . 'allcoach_session_bookings',
 		$wpdb->prefix . 'allcoach_enrollments',
 		$wpdb->prefix . 'allcoach_order_items',
 		$wpdb->prefix . 'allcoach_orders',
+		$wpdb->prefix . 'allcoach_demo_sessions',
+		$wpdb->prefix . 'allcoach_notes',
+		$wpdb->prefix . 'allcoach_contract_signatures',
 	];
 
 	foreach ( $tables as $table ) {
@@ -32,6 +41,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'allcoach_section',
 		'allcoach_avail',
 		'allcoach_act_type',
+		'allcoach_contract',
 	];
 
 	foreach ( $post_types as $post_type ) {
@@ -90,6 +100,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'_allcoach_db_version',
 		'_allcoach_google_credentials',
 		'_allcoach_page_ids',
+		'_allcoach_addon_states',
+		'_allcoach_known_addons',
 		'allcoach_rewrite_version',
 	];
 

@@ -128,6 +128,14 @@ class ActivityCompletionRepository implements ActivityCompletionRepositoryInterf
 		return $result !== false ? $result : 0;
 	}
 
+	public function deleteByClient( int $clientId ): int {
+		global $wpdb;
+
+		$result = $wpdb->delete( $this->table, [ 'client_id' => $clientId ], [ '%d' ] );
+
+		return $result !== false ? $result : 0;
+	}
+
 	private function insert( ActivityCompletion $ac ): ActivityCompletion {
 		global $wpdb;
 

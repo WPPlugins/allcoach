@@ -14,12 +14,16 @@ abstract class AbstractModule implements ModuleInterface {
 	use Hooks;
 
 	protected Container $container;
-	protected bool $enabled       = true;
-	protected string $id          = '';
-	protected string $name        = '';
-	protected string $description = '';
-	protected string $version     = '1.0.0';
-	protected array $dependencies = [];
+	protected bool $enabled          = true;
+	protected bool $enabledByDefault = false;
+	protected string $id             = '';
+	protected string $name           = '';
+	protected string $description    = '';
+	protected string $version        = '1.0.0';
+	protected array $dependencies    = [];
+
+	private const STATES_OPTION = '_allcoach_addon_states';
+	private const KNOWN_OPTION  = '_allcoach_known_addons';
 
 	public function __construct( Container $container ) {
 		$this->container = $container;
@@ -118,23 +122,43 @@ abstract class AbstractModule implements ModuleInterface {
 		return true;
 	}
 
+	/** Whether this module is on by default before the user has ever toggled it. */
+	public function isEnabledByDefault(): bool {
+		return $this->enabledByDefault;
+	}
+
+	/**
+	 * Resolve enabled state from the per-user states map, falling back to the
+	 * module's default the first time it is seen (and recording that default so
+	 * a later change to the default never silently flips an existing site).
+	 */
 	protected function loadModuleState(): void {
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
-		$this->enabled  = in_array( $this->id, $enabledModules, true );
+		$states = get_option( self::STATES_OPTION, [] );
+		$states = is_array( $states ) ? $states : [];
+
+		if ( array_key_exists( $this->id, $states ) ) {
+			$this->enabled = (bool) $states[ $this->id ];
+			return;
+		}
+
+		$this->enabled = $this->isEnabledByDefault();
+
+		$known = get_option( self::KNOWN_OPTION, [] );
+		$known = is_array( $known ) ? $known : [];
+		if ( ! in_array( $this->id, $known, true ) ) {
+			$known[] = $this->id;
+			update_option( self::KNOWN_OPTION, array_values( $known ) );
+			$states[ $this->id ] = $this->enabled;
+			update_option( self::STATES_OPTION, $states );
+		}
 	}
 
 	protected function saveModuleState(): void {
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
+		$states = get_option( self::STATES_OPTION, [] );
+		$states = is_array( $states ) ? $states : [];
 
-		if ( $this->enabled ) {
-			if ( ! in_array( $this->id, $enabledModules, true ) ) {
-				$enabledModules[] = $this->id;
-			}
-		} else {
-			$enabledModules = array_diff( $enabledModules, [ $this->id ] );
-		}
-
-		update_option( '_allcoach_enabled_modules', array_values( $enabledModules ) );
+		$states[ $this->id ] = $this->enabled;
+		update_option( self::STATES_OPTION, $states );
 	}
 
 	protected function get( string $id ): mixed {

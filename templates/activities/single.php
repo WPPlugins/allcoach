@@ -7,6 +7,7 @@
  * @var \AllCoach\Domain\Program\Program              $program          The program.
  * @var \AllCoach\Domain\Activity\Activity             $activity         The activity.
  * @var \AllCoach\Application\Order\OrderView|null    $enrollment       User enrollment (null if not enrolled).
+ * @var bool                                          $isActive         Whether the enrollment's order is confirmed.
  * @var bool                                          $isCompleted      Whether this activity is completed.
  * @var array{completed: int, total: int, percentage: float, completed_activity_ids: int[]}|null $activityProgress Activity progress.
  * @var \AllCoach\Domain\Activity\Activity|null        $prevActivity     Previous activity in sequence, or null.
@@ -61,7 +62,7 @@ if ( $nextActivity ) {
 
 $schema         = $activity->getSchema();
 $hasInputFields = $schema->hasInteractiveFields();
-$canSubmit      = $enrollment && ! $isCompleted && $hasInputFields;
+$canSubmit      = $isActive && ! $isCompleted && $hasInputFields;
 
 $activityBase = 'allcoach/v1/programs/' . $program->getId() . '/activities/' . $activity->getId();
 $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
@@ -121,6 +122,19 @@ $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
 </div>
 
 <div class="" id="ac-act-card">
+<?php if ( ! $isActive ) : ?>
+	<?php
+	$templateLoader = \AllCoach\Plugin::getInstance()->getContainer()->get( \AllCoach\Support\TemplateLoader::class );
+	$templateLoader->loadTemplate(
+		'partials/empty-state.php',
+		[
+			'icon'  => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+			'title' => __( 'Awaiting confirmation', 'allcoach' ),
+			'sub'   => __( 'Your order for this program is awaiting payment confirmation. This activity will unlock once it’s confirmed.', 'allcoach' ),
+		]
+	);
+	?>
+<?php else : ?>
 	<form id="ac-act-form" novalidate>
 
 		<?php if ( $schema->isEmpty() ) : ?>
@@ -145,7 +159,20 @@ $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
 		<?php endif; ?>
 
 	</form>
+<?php endif; ?>
 </div>
+
+<?php if ( $isActive ) : ?>
+	<?php
+	/**
+	 * Fires after the activity content and before the previous/next navigation.
+	 *
+	 * @param \AllCoach\Domain\Activity\Activity     $activity   The activity.
+	 * @param \AllCoach\Application\Order\OrderView  $enrollment The client's enrollment/order view.
+	 */
+	do_action( 'allcoach:activity:before_nav', $activity, $enrollment );
+	?>
+<?php endif; ?>
 
 <div class="ac-act-nav">
 	<?php if ( $prevUrl ) : ?>
@@ -177,7 +204,7 @@ $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
 	<?php endif; ?>
 </div>
 
-<?php if ( $enrollment ) : ?>
+<?php if ( $isActive ) : ?>
 	<?php
 	wp_print_inline_script_tag(
 		'var __ALLCOACH_ACTIVITY__ = ' . wp_json_encode(

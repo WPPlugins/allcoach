@@ -166,6 +166,37 @@ if ( ! function_exists( __NAMESPACE__ . '\\getAttachmentImages' ) ) {
 	}
 }
 
+if ( ! function_exists( __NAMESPACE__ . '\\upgradeUrl' ) ) {
+	/**
+	 * Build the pricing-page URL for an addon upsell, UTM-tagged so the
+	 * marketing site can attribute the upgrade click to the specific addon card
+	 * and to the plugin that surfaced it (Free promo vs. unlicensed Pro).
+	 *
+	 * @param string $addonId Module id, used as the utm_campaign.
+	 * @param string $source  utm_source (e.g. 'allcoach-free' | 'allcoach-pro').
+	 */
+	function upgradeUrl( string $addonId, string $source ): string {
+		return (string) add_query_arg(
+			[
+				'utm_source'   => $source,
+				'utm_medium'   => 'addons',
+				'utm_campaign' => $addonId,
+			],
+			'https://allcoach.io/pricing'
+		);
+	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\\maskSecret' ) ) {
+	function maskSecret( string $value ): string {
+		$len = strlen( $value );
+		if ( $len <= 12 ) {
+			return str_repeat( '*', $len );
+		}
+		return substr( $value, 0, 8 ) . str_repeat( '*', $len - 12 ) . substr( $value, -4 );
+	}
+}
+
 if ( ! function_exists( __NAMESPACE__ . '\\getAllowedSvgTags' ) ) {
 	function getAllowedSvgTags() {
 		return [

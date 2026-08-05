@@ -36,8 +36,8 @@ $phone     = $client->phone ?: '';
 		<?php endif; ?>
 	</div>
 	<div>
-		<div style="font-size:14px;font-weight:500;color:var(--ac-text)"><?php echo esc_html( $fullName ); ?></div>
-		<div style="font-size:12px;color:var(--ac-text-muted);margin-top:2px"><?php echo esc_html( $email ); ?></div>
+		<div style="font-size:var(--text-md);font-weight:var(--weight-semibold);color:var(--ac-text)"><?php echo esc_html( $fullName ); ?></div>
+		<div style="font-size:var(--text-sm);color:var(--ac-text-muted);margin-top:2px"><?php echo esc_html( $email ); ?></div>
 	</div>
 </div>
 
@@ -126,7 +126,7 @@ $phone     = $client->phone ?: '';
 <div class="ac-card ac-card--padded" style="margin-top: var(--space-4)">
 	<div style="display:flex;align-items:center;justify-content:space-between">
 		<div>
-			<div style="font-size:13px;font-weight:500;color:var(--ac-text)"><?php esc_html_e( 'Password', 'allcoach' ); ?></div>
+			<div class="ac-card__title" style="margin-bottom:0"><?php esc_html_e( 'Password', 'allcoach' ); ?></div>
 		</div>
 		<button
 			data-modal="ac-password-change"

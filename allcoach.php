@@ -5,7 +5,7 @@
  * Description: The all-in-one coaching management plugin. Manage programs, clients, appointments, and orders — all from your WordPress dashboard.
  * Author: ThemeGrill
  * Author URI: https://themegrill.com
- * Version: 1.0.3
+ * Version: 1.1.1
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Text Domain: allcoach
@@ -40,6 +40,15 @@ if ( ! file_exists( $autoloader ) ) {
 	return;
 }
 
+// Ghost mode: if Pro is active, stay listed as active but do nothing.
+$ghostMode = __DIR__ . '/src/Compat/GhostMode.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+if ( file_exists( $ghostMode ) ) {
+	require_once $ghostMode;
+	if ( \AllCoach\Compat\GhostMode::shouldStayDormant() ) {
+		return;
+	}
+}
+
 require_once $autoloader;
 
 $actionSchedulerBootstrap = __DIR__ . '/vendor/woocommerce/action-scheduler/action-scheduler.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
@@ -48,6 +57,13 @@ if ( file_exists( $actionSchedulerBootstrap ) ) {
 }
 
 Constants::init( __FILE__ );
+
+// Register promotional placeholders for Pro-only addons before the plugin
+// boots, so they're discovered during Plugin::boot()'s loadModules() pass.
+$promoBootstrap = __DIR__ . '/src/Modules/Promo/bootstrap.php';
+if ( file_exists( $promoBootstrap ) ) {
+	require_once $promoBootstrap;
+}
 
 Plugin::getInstance()->boot();
 register_activation_hook( __FILE__, fn() => Plugin::getInstance()->activate() );

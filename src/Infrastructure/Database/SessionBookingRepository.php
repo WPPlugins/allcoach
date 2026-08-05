@@ -6,6 +6,7 @@ namespace AllCoach\Infrastructure\Database;
 
 defined( 'ABSPATH' ) || exit;
 
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Booking\SessionBooking;
 use AllCoach\Domain\Booking\SessionBookingRepository as SessionBookingRepositoryInterface;
 use AllCoach\Domain\Booking\SessionBookingStatus;
@@ -108,6 +109,18 @@ class SessionBookingRepository implements SessionBookingRepositoryInterface {
 		return $wpdb->delete( $this->table, [ 'id' => $id ], [ '%d' ] ) !== false;
 	}
 
+	public function deleteByClient( int $clientId ): int {
+		global $wpdb;
+		$result = $wpdb->delete( $this->table, [ 'client_id' => $clientId ], [ '%d' ] );
+		return $result !== false ? $result : 0;
+	}
+
+	public function deleteByCoach( int $coachId ): int {
+		global $wpdb;
+		$result = $wpdb->delete( $this->table, [ 'coach_id' => $coachId ], [ '%d' ] );
+		return $result !== false ? $result : 0;
+	}
+
 	private function insert( SessionBooking $sb ): SessionBooking {
 		global $wpdb;
 
@@ -141,13 +154,15 @@ class SessionBookingRepository implements SessionBookingRepositoryInterface {
 				'timezone'          => $sb->getTimezone(),
 				'meeting_url'       => $sb->getMeetingUrl(),
 				'calendar_event_id' => $sb->getCalendarEventId(),
+				'meeting_type'      => $sb->getMeetingType()->getValue(),
+				'location'          => $sb->getLocation(),
 				'is_demo'           => $isDemo,
 				'demo_token'        => $demoToken,
 				'expires_at'        => $expiresAt,
 				'created_at'        => $sb->getCreatedAt()->format( 'Y-m-d H:i:s' ),
 				'updated_at'        => $sb->getUpdatedAt()?->format( 'Y-m-d H:i:s' ),
 			],
-			[ '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ]
+			[ '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' ]
 		);
 
 		if ( false === $result ) {
@@ -171,6 +186,8 @@ class SessionBookingRepository implements SessionBookingRepositoryInterface {
 			createdAt:       $sb->getCreatedAt(),
 			updatedAt:       $sb->getUpdatedAt(),
 			timezone:        $sb->getTimezone(),
+			meetingType:     $sb->getMeetingType(),
+			location:        $sb->getLocation(),
 		);
 	}
 
@@ -187,10 +204,12 @@ class SessionBookingRepository implements SessionBookingRepositoryInterface {
 				'notes'             => $sb->getNotes(),
 				'meeting_url'       => $sb->getMeetingUrl(),
 				'calendar_event_id' => $sb->getCalendarEventId(),
+				'meeting_type'      => $sb->getMeetingType()->getValue(),
+				'location'          => $sb->getLocation(),
 				'updated_at'        => current_time( 'mysql' ),
 			],
 			[ 'id' => $sb->getId() ],
-			[ '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ],
+			[ '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ],
 			[ '%d' ]
 		);
 
@@ -351,6 +370,8 @@ class SessionBookingRepository implements SessionBookingRepositoryInterface {
 			createdAt:       CarbonImmutable::parse( $row['created_at'] ),
 			updatedAt: ! empty( $row['updated_at'] ) ? CarbonImmutable::parse( $row['updated_at'] ) : null,
 			timezone:        $row['timezone'] ?? '',
+			meetingType:     MeetingType::fromString( $row['meeting_type'] ?? 'google_meet' ),
+			location:        $row['location'] ?? null,
 		);
 	}
 }

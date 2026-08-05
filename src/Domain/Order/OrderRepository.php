@@ -25,6 +25,13 @@ interface OrderRepository {
 	public function delete( int $id ): bool;
 
 	/**
+	 * Delete all orders (and their order items) belonging to a user.
+	 *
+	 * @return int Number of orders deleted.
+	 */
+	public function deleteByUser( int $userId ): int;
+
+	/**
 	 * @return OrderRow[]
 	 */
 	public function findWithFilter( OrderFilter $filter, int $limit = 20, int $offset = 0 ): array;

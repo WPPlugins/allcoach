@@ -12,6 +12,7 @@ use AllCoach\Application\Booking\BookSessionService;
 use AllCoach\Application\Booking\CancelSessionBookingService;
 use AllCoach\Application\Booking\CompleteSessionService;
 use AllCoach\Application\Booking\SessionBookingDTO;
+use AllCoach\Domain\Booking\MeetingType;
 use AllCoach\Domain\Booking\SessionBooking;
 use AllCoach\Domain\Booking\SessionBookingRepository;
 use AllCoach\Domain\Booking\SessionBookingStatus;
@@ -262,6 +263,8 @@ class SessionBookingsController extends RestController {
 			'notes'          => $sb->getNotes(),
 			'timezone'       => $sb->getTimezone(),
 			'meeting_url'    => $sb->getMeetingUrl(),
+			'meeting_type'   => $sb->getMeetingType()->getValue(),
+			'location'       => $sb->getLocation(),
 			'created_at'     => $sb->getCreatedAt()->format( 'c' ),
 			'updated_at'     => $sb->getUpdatedAt()?->format( 'c' ),
 			'client'         => $this->clientRepository->findById( $sb->getClientId() )?->toArray(),
@@ -368,7 +371,20 @@ class SessionBookingsController extends RestController {
 					'context'     => [ 'edit' ],
 				],
 				'meeting_url'    => [
-					'description' => __( 'Google Meet join link.', 'allcoach' ),
+					'description' => __( 'Meeting join link (Google Meet or a coach-provided custom URL).', 'allcoach' ),
+					'type'        => [ 'string', 'null' ],
+					'context'     => [ 'view', 'edit' ],
+					'readonly'    => true,
+				],
+				'meeting_type'   => [
+					'description' => __( 'How this session is conducted.', 'allcoach' ),
+					'type'        => 'string',
+					'enum'        => MeetingType::all(),
+					'context'     => [ 'view', 'edit' ],
+					'readonly'    => true,
+				],
+				'location'       => [
+					'description' => __( 'In-person location/instructions (face_to_face meetings only).', 'allcoach' ),
 					'type'        => [ 'string', 'null' ],
 					'context'     => [ 'view', 'edit' ],
 					'readonly'    => true,

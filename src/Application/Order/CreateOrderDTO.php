@@ -16,6 +16,7 @@ class CreateOrderDTO {
 		public readonly string $currency = 'USD',
 		public readonly ?string $notes = null,
 		public readonly string $status = 'pending',
+		public readonly bool $consent = true,
 	) {}
 
 	public static function fromArray( array $data ): self {
@@ -27,6 +28,7 @@ class CreateOrderDTO {
 			currency: $data['currency'] ?? 'USD',
 			notes: $data['notes'] ?? null,
 			status: $data['status'] ?? 'pending',
+			consent: array_key_exists( 'consent', $data ) ? (bool) $data['consent'] : true,
 		);
 	}
 }

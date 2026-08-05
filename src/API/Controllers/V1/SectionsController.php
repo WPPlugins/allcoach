@@ -467,6 +467,12 @@ class SectionsController extends RestController {
 			// In view context, you might later strip settings or other edit-only fields.
 		// }
 
-		return $data;
+		/**
+		 * Filters activity data returned by the sections API.
+		 *
+		 * @param array    $data     Serialized activity data.
+		 * @param Activity $activity Activity domain object.
+		 */
+		return apply_filters( 'allcoach:activity:data', $data, $activity );
 	}
 }

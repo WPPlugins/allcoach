@@ -7,9 +7,15 @@ namespace AllCoach\API\Controllers\V1;
 defined( 'ABSPATH' ) || exit;
 
 use AllCoach\API\RestController;
+use AllCoach\Modules\AddonInterface;
+use AllCoach\Modules\CoreModule;
+use AllCoach\Modules\ModuleInterface;
 use AllCoach\Modules\ModuleRegistry;
+use AllCoach\Traits\Hooks;
 
 class ModulesController extends RestController {
+
+	use Hooks;
 
 	protected string $restBase = 'modules';
 
@@ -68,86 +74,145 @@ class ModulesController extends RestController {
 		);
 	}
 
-
 	public function getModules( \WP_REST_Request $request ): \WP_REST_Response {
-		$allModules     = $this->moduleRegistry->getAllModules();
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
-
 		$modules = [];
-		foreach ( $allModules as $id => $module ) {
-			$modules[] = $this->prepareModule( $id, $module, in_array( $id, $enabledModules, true ) );
+		foreach ( $this->moduleRegistry->getAllModules() as $id => $module ) {
+			$modules[] = $this->prepareModule( $id, $module );
 		}
 
 		return $this->successResponse( [ 'modules' => $modules ] );
 	}
 
 	public function getModule( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$id = $request->get_param( 'id' );
+		$id = (string) $request->get_param( 'id' );
 
-		if ( ! $this->moduleRegistry->hasModule( $id ) ) {
-			return $this->errorResponse( 'Module not found', 404 );
+		$module = $this->moduleRegistry->getModule( $id );
+		if ( ! $module ) {
+			return $this->notFoundResponse( __( 'Module', 'allcoach' ) );
 		}
 
-		$module         = $this->moduleRegistry->getModule( $id );
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
-		$isEnabled      = in_array( $id, $enabledModules, true );
-
-		return $this->successResponse( $this->prepareModule( $id, $module, $isEnabled ) );
+		return $this->successResponse( $this->prepareModule( $id, $module ) );
 	}
 
 	public function enableModule( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$id = $request->get_param( 'id' );
-
-		if ( ! $this->moduleRegistry->hasModule( $id ) ) {
-			return $this->errorResponse( 'Module not found', 404 );
-		}
-
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
-
-		if ( ! in_array( $id, $enabledModules, true ) ) {
-			$enabledModules[] = $id;
-			update_option( '_allcoach_enabled_modules', $enabledModules );
-		}
-
+		$id     = (string) $request->get_param( 'id' );
 		$module = $this->moduleRegistry->getModule( $id );
+
+		if ( ! $module ) {
+			return $this->notFoundResponse( __( 'Module', 'allcoach' ) );
+		}
+
+		if ( ! $this->isToggleable( $module ) ) {
+			return $this->errorResponse( __( 'Core features cannot be turned off.', 'allcoach' ), 400 );
+		}
+
+		/**
+		 * Gate activation (e.g. license/plan checks). Add-ons return a list of
+		 * error arrays `{ code, message, upgrade_url }`; a non-empty list blocks
+		 * activation with a 403.
+		 *
+		 * @param array<int, array<string, mixed>> $errors
+		 */
+		$errors = (array) $this->applyFilters( 'allcoach:module:activation_requirements', [], $id, $module );
+		if ( $errors !== [] ) {
+			$first = $errors[0];
+			return new \WP_Error(
+				(string) ( $first['code'] ?? 'activation_blocked' ),
+				(string) ( $first['message'] ?? __( 'This module cannot be activated.', 'allcoach' ) ),
+				[
+					'status'      => 403,
+					'upgrade_url' => $first['upgrade_url'] ?? '',
+					'errors'      => $errors,
+				]
+			);
+		}
+
+		$this->moduleRegistry->enableModule( $id );
+		if ( $module instanceof AddonInterface ) {
+			$module->activate();
+		}
 
 		return $this->successResponse(
 			[
-				'message' => sprintf( 'Module "%s" enabled successfully', $id ),
-				'module'  => $this->prepareModule( $id, $module, true ),
+				'message' => sprintf(
+					/* translators: %s: module name */
+					__( '%s activated.', 'allcoach' ),
+					$module->getName()
+				),
+				'module'  => $this->prepareModule( $id, $module ),
 			]
 		);
 	}
 
 	public function disableModule( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
-		$id = $request->get_param( 'id' );
+		$id     = (string) $request->get_param( 'id' );
+		$module = $this->moduleRegistry->getModule( $id );
 
-		if ( ! $this->moduleRegistry->hasModule( $id ) ) {
-			return $this->errorResponse( 'Module not found', 404 );
+		if ( ! $module ) {
+			return $this->notFoundResponse( __( 'Module', 'allcoach' ) );
 		}
 
-		$enabledModules = get_option( '_allcoach_enabled_modules', [] );
-		$enabledModules = array_filter( $enabledModules, fn( $moduleId ) => $moduleId !== $id );
+		if ( ! $this->isToggleable( $module ) ) {
+			return $this->errorResponse( __( 'Core features cannot be turned off.', 'allcoach' ), 400 );
+		}
 
-		update_option( '_allcoach_enabled_modules', array_values( $enabledModules ) );
-
-		$module = $this->moduleRegistry->getModule( $id );
+		if ( $module instanceof AddonInterface ) {
+			$module->deactivate();
+		}
+		$this->moduleRegistry->disableModule( $id );
 
 		return $this->successResponse(
 			[
-				'message' => sprintf( 'Module "%s" disabled successfully', $id ),
-				'module'  => $this->prepareModule( $id, $module, false ),
+				'message' => sprintf(
+					/* translators: %s: module name */
+					__( '%s deactivated.', 'allcoach' ),
+					$module->getName()
+				),
+				'module'  => $this->prepareModule( $id, $module ),
 			]
 		);
 	}
 
-	private function prepareModule( string $id, $module, bool $isEnabled ): array {
+	private function isToggleable( ModuleInterface $module ): bool {
+		return $module instanceof AddonInterface && ! $module instanceof CoreModule;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function prepareModule( string $id, ModuleInterface $module ): array {
+		if ( $module instanceof AddonInterface ) {
+			$data            = $module->toArray();
+			$data['enabled'] = $module->isEnabled();
+
+			// Locked = a paid addon this site can't activate (no valid Pro
+			// license). Requirements are contributed by Pro via the same filter
+			// used at activation; presence of any requirement error means "locked".
+			$errors           = (array) $this->applyFilters( 'allcoach:module:activation_requirements', [], $id, $module );
+			$data['locked']   = ! $module->isEnabled() && $errors !== [];
+			$data['upgrade_url'] = $errors !== [] ? (string) ( $errors[0]['upgrade_url'] ?? '' ) : '';
+			return $data;
+		}
+
+		// Core / legacy modules: minimal, non-toggleable payload.
 		return [
 			'id'          => $id,
 			'name'        => $module->getName(),
 			'description' => $module->getDescription(),
 			'version'     => $module->getVersion(),
-			'enabled'     => $isEnabled,
+			'category'    => 'core',
+			'pro'         => false,
+			'requires'    => [],
+			'icon'        => 'admin-generic',
+			'thumbnail'   => '',
+			'docs_url'    => '',
+			'settings_route' => '',
+			'type'        => 'core',
+			'toggleable'  => false,
+			'default'     => true,
+			'enabled'     => $module->isEnabled(),
+			'locked'      => false,
+			'upgrade_url' => '',
 		];
 	}
 }

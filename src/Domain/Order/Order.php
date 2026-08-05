@@ -25,6 +25,7 @@ class Order extends Entity {
 		private float $total,
 		private ?string $paymentReference = null,
 		private ?string $notes = null,
+		private bool $consent = true,
 	) {
 		$this->status    = OrderStatus::pending();
 		$this->createdAt = CarbonImmutable::now();
@@ -44,8 +45,9 @@ class Order extends Entity {
 		?string $notes,
 		CarbonImmutable $createdAt,
 		?CarbonImmutable $updatedAt,
+		bool $consent = true,
 	): self {
-		$order            = new self( $userId, $paymentMethod, $currency, $subtotal, $discount, $tax, $total, $paymentReference, $notes );
+		$order            = new self( $userId, $paymentMethod, $currency, $subtotal, $discount, $tax, $total, $paymentReference, $notes, $consent );
 		$order->id        = $id;
 		$order->status    = $status;
 		$order->createdAt = $createdAt;
@@ -91,6 +93,10 @@ class Order extends Entity {
 
 	public function getNotes(): ?string {
 		return $this->notes;
+	}
+
+	public function hasConsent(): bool {
+		return $this->consent;
 	}
 
 	public function setNotes( ?string $notes ): void {
@@ -149,6 +155,7 @@ class Order extends Entity {
 			'total'             => $this->total,
 			'payment_reference' => $this->paymentReference,
 			'notes'             => $this->notes,
+			'consent'           => $this->consent,
 			'created_at'        => $this->createdAt->format( 'Y-m-d H:i:s' ),
 			'updated_at'        => $this->updatedAt?->format( 'Y-m-d H:i:s' ),
 		];
