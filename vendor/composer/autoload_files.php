@@ -17,6 +17,6 @@ return array(
     'a1105708a18b76903365ca1c4aa61b02' => $vendorDir . '/symfony/translation/Resources/functions.php',
     'a8d3953fd9959404dd22d3dfcd0a79f0' => $vendorDir . '/google/apiclient/src/aliases.php',
     'b33e3d135e5d9e47d845c576147bda89' => $vendorDir . '/php-di/php-di/src/functions.php',
-    'ed288d96105e6a14abc6272a9f8d8e67' => $baseDir . '/src/Support/helpers.php',
-    '866de04b7f4e13c1de5c166fd433fb51' => $vendorDir . '/themegrill/themegrill-sdk/load.php',
+    'fe868075705b5bf1500ca6f9f3f80a1e' => $baseDir . '/src/Support/helpers.php',
+    '1b4e06b0682fa42bd3c5c07b2cb8b66d' => $vendorDir . '/themegrill/themegrill-sdk/load.php',
 );

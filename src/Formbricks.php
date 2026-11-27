@@ -37,7 +37,7 @@ class Formbricks {
 			'attributes'    => [
 				'product'             => 'allcoach',
 				'is_premium'          => (bool) apply_filters( 'allcoach_is_premium', false ),
-				'plugin_version'      => Constants::VERSION,
+				'plugin_version'      => Constants::version(),
 				'install_days_number' => $this->installDays(),
 			],
 		];

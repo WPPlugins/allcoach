@@ -8,9 +8,12 @@ defined( 'ABSPATH' ) || exit;
 
 final class Constants {
 
-	public const VERSION         = '1.1.1';
+	// Fallback only - each entry file (allcoach.php / allcoach-free.php) defines
+	// ALLCOACH_PRODUCT_VERSION with its own product's version before calling
+	// init(), since Free and Pro version independently. See version().
+	public const VERSION         = '2.0.1';
 	public const TEXT_DOMAIN     = 'allcoach';
-	public const MIN_PHP_VERSION = '8.0';
+	public const MIN_PHP_VERSION = '8.2';
 	public const MIN_WP_VERSION  = '6.5';
 
 	private static ?string $pluginFile     = null;
@@ -18,6 +21,7 @@ final class Constants {
 	private static ?string $pluginUrl      = null;
 	private static ?string $pluginBasename = null;
 	private static string $environment     = 'production';
+	private static ?string $version        = null;
 
 	public static function init( string $pluginFile ): void {
 		self::$pluginFile     = $pluginFile;
@@ -25,10 +29,11 @@ final class Constants {
 		self::$pluginUrl      = plugin_dir_url( $pluginFile );
 		self::$pluginBasename = plugin_basename( $pluginFile );
 		self::$environment    = defined( 'ALLCOACH_ENV' ) ? constant( 'ALLCOACH_ENV' ) : 'production';
+		self::$version        = defined( 'ALLCOACH_PRODUCT_VERSION' ) ? ALLCOACH_PRODUCT_VERSION : self::VERSION;
 	}
 
 	public static function version(): string {
-		return self::VERSION;
+		return self::$version ?? self::VERSION;
 	}
 
 	public static function textDomain(): string {
@@ -61,6 +66,37 @@ final class Constants {
 
 	public static function environment(): string {
 		return self::$environment;
+	}
+
+	/**
+	 * The fallback ('yes'/'no') ThemeGrillSDK\Modules\Logger::is_logger_active()
+	 * uses when its option ('{key}_logger_flag') has never been explicitly set -
+	 * mirrors its own default computation exactly (including its scan of every
+	 * SDK-registered product, not just this one) so this plugin's own read of
+	 * the same option (see SettingsManager::all()) can never silently disagree
+	 * with the SDK's actual state. A site with AllCoach Free alongside another
+	 * licensed ThemeGrill product would otherwise compute 'no' here while the
+	 * SDK itself resolves 'yes'.
+	 */
+	public static function loggerFlagDefault(): string {
+		$headers = get_file_data(
+			self::pluginFile(),
+			[ 'WordPressAvailable' => 'WordPress Available' ]
+		);
+
+		if ( 'yes' !== ( $headers['WordPressAvailable'] ?? '' ) ) {
+			return 'yes';
+		}
+
+		if ( class_exists( \ThemeGrillSDK\Loader::class ) ) {
+			foreach ( \ThemeGrillSDK\Loader::get_products() as $product ) {
+				if ( $product->requires_license() ) {
+					return 'yes';
+				}
+			}
+		}
+
+		return 'no';
 	}
 
 	public static function path( string $relativePath = '' ): string {

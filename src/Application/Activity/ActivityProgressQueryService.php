@@ -33,12 +33,21 @@ class ActivityProgressQueryService {
 			? round( ( $completedCount / $totalActivities ) * 100, 1 )
 			: 0.0;
 
-		return [
+		$progress = [
 			'completed'              => $completedCount,
 			'total'                  => $totalActivities,
 			'percentage'             => $percentage,
 			'completed_activity_ids' => $completedIds,
 		];
+
+		/**
+		 * Filters activity progress for an enrollment.
+		 *
+		 * @param array{completed: int, total: int, percentage: float, completed_activity_ids: int[]} $progress
+		 * @param int $enrollmentId
+		 * @param int $programId
+		 */
+		return apply_filters( 'allcoach:activity:progress', $progress, $enrollmentId, $programId );
 	}
 
 	/** @return ActivityCompletion[] */

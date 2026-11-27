@@ -5,18 +5,22 @@
  * Description: The all-in-one coaching management plugin. Manage programs, clients, appointments, and orders — all from your WordPress dashboard.
  * Author: ThemeGrill
  * Author URI: https://themegrill.com
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Text Domain: allcoach
  * Domain Path: /languages
  * License: GNU General Public License v3.0
  * License URI: http://www.gnu.org/licenses/gpl-3.0.html
+ * WordPress Available: yes
+ * Requires License: no
+ *
+ * This is the Free entry point, built from the same tree as allcoach.php
+ * (Pro). bin/dist.sh renames this file to allcoach.php in the free build
+ * output — see .distignore.free / .distignore.pro for what each build ships.
  */
 
 declare(strict_types=1);
-
-namespace WPEverest\AllCoach;
 
 use AllCoach\Core\Constants;
 use AllCoach\Plugin;
@@ -40,21 +44,19 @@ if ( ! file_exists( $autoloader ) ) {
 	return;
 }
 
-// Ghost mode: if Pro is active, stay listed as active but do nothing.
-$ghostMode = __DIR__ . '/src/Compat/GhostMode.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-if ( file_exists( $ghostMode ) ) {
-	require_once $ghostMode;
-	if ( \AllCoach\Compat\GhostMode::shouldStayDormant() ) {
-		return;
-	}
-}
-
 require_once $autoloader;
+
+// Ghost mode: if Pro is active, stay listed as active but do nothing.
+if ( \AllCoach\Compat\GhostMode::shouldStayDormant() ) {
+	return;
+}
 
 $actionSchedulerBootstrap = __DIR__ . '/vendor/woocommerce/action-scheduler/action-scheduler.php'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 if ( file_exists( $actionSchedulerBootstrap ) ) {
 	require_once $actionSchedulerBootstrap;
 }
+
+define( 'ALLCOACH_PRODUCT_VERSION', '1.1.2' );
 
 Constants::init( __FILE__ );
 

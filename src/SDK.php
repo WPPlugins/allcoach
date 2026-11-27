@@ -16,6 +16,7 @@ class SDK {
 
 	public function addProduct( array $products ): array {
 		$products[] = Constants::pluginFile();
+
 		return $products;
 	}
 }

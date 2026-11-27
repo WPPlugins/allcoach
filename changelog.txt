@@ -1,5 +1,8 @@
 == Changelog ==
 
+= 1.1.2 - 27-11-2026 =
+* Tweak       - Updated the ThemeGrill SDK to 1.0.6.
+
 = 1.1.1 - 08-05-2026 =
 * Feature     - PayPal payments.
 * Feature     - Analytics dashboard.

@@ -4,7 +4,7 @@ Tags: coaching, coach booking, client management, appointments, scheduling
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.2
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -229,6 +229,9 @@ Each of these services is only contacted when the corresponding feature is enabl
 10. Booking Confirmation – Successful appointment booking confirmation screen.
 
 == Changelog ==
+
+= 1.1.2 - 27-11-2026 =
+* Tweak       - Updated the ThemeGrill SDK to 1.0.6.
 
 = 1.1.1 - 08-05-2026 =
 * Feature     - PayPal payments.

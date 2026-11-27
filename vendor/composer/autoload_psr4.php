@@ -32,4 +32,5 @@ return array(
     'Carbon\\Doctrine\\' => array($vendorDir . '/carbonphp/carbon-doctrine-types/src/Carbon/Doctrine'),
     'Carbon\\' => array($vendorDir . '/nesbot/carbon/src/Carbon'),
     'AllCoach\\' => array($baseDir . '/src'),
+    'AllCoachPro\\' => array($baseDir . '/src/Pro'),
 );

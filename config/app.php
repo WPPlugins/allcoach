@@ -6,7 +6,7 @@ use AllCoach\Core\Constants;
 
 return [
 	'name'        => 'All Coach',
-	'version'     => Constants::VERSION,
+	'version'     => Constants::version(),
 	'slug'        => 'allcoach',
 	'text_domain' => Constants::TEXT_DOMAIN,
 	'namespace'   => 'allcoach/v1',

@@ -133,8 +133,11 @@ class SettingsManager {
 
 		// The SDK's Logger module reads its own raw option, not ours - treat
 		// that as the single source of truth instead of storing a second,
-		// potentially out-of-sync copy in _allcoach_settings.
-		$merged['send_anonymous_usage_data'] = get_option( $this->loggerFlagOption(), 'no' ) === 'yes';
+		// potentially out-of-sync copy in _allcoach_settings. Only fall back to
+		// Constants::loggerFlagDefault() (a plugin-header file read) when the
+		// option is genuinely unset, rather than computing it on every read.
+		$storedFlag = get_option( $this->loggerFlagOption(), null );
+		$merged['send_anonymous_usage_data'] = ( $storedFlag ?? Constants::loggerFlagDefault() ) === 'yes';
 
 		return $merged;
 	}

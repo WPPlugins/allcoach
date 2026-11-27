@@ -219,7 +219,7 @@ class AssetManager {
 
 		if ( file_exists( $assetFile ) ) {
 			$asset = $this->loadAssetFile( $stem . '.js' );
-			if ( $asset['version'] !== Constants::VERSION ) {
+			if ( $asset['version'] !== Constants::version() ) {
 				return $asset['version'];
 			}
 		}
@@ -229,7 +229,7 @@ class AssetManager {
 			return (string) filemtime( $cssFile );
 		}
 
-		return Constants::VERSION;
+		return Constants::version();
 	}
 
 	private function stem( string $src ): string {
@@ -239,7 +239,7 @@ class AssetManager {
 	private function fallbackAsset(): array {
 		return [
 			'dependencies' => [],
-			'version'      => Constants::VERSION,
+			'version'      => Constants::version(),
 		];
 	}
 

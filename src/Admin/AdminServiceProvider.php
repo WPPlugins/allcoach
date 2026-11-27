@@ -278,7 +278,7 @@ JS;
 				'currentUserId'     => get_current_user_id(),
 				'isAdmin'           => current_user_can( 'manage_options' ),
 				'nonce'             => wp_create_nonce( 'wp_rest' ),
-				'version'           => Constants::VERSION,
+				'version'           => Constants::version(),
 				// Marketing URL for the "Upgrade to Pro" affordances in the Free
 				// analytics showcase. The actual Free/Pro switch is the JS seam
 				// (allcoach.analytics.page), which the Pro bundle fills when active.

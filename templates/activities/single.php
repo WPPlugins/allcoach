@@ -165,7 +165,9 @@ $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
 <?php if ( $isActive ) : ?>
 	<?php
 	/**
-	 * Fires after the activity content and before the previous/next navigation.
+	 * Fires on the single activity view, after the activity content and
+	 * before the prev/next navigation — e.g. for a recurring activity's
+	 * upcoming/ongoing status.
 	 *
 	 * @param \AllCoach\Domain\Activity\Activity     $activity   The activity.
 	 * @param \AllCoach\Application\Order\OrderView  $enrollment The client's enrollment/order view.
@@ -203,6 +205,22 @@ $enrollmentId = $enrollment ? $enrollment->enrollmentId : 0;
 		<span></span>
 	<?php endif; ?>
 </div>
+
+<?php if ( $isActive ) : ?>
+	<?php
+	/**
+	 * Fires on the single activity view so addons can render extra info below
+	 * the activity content — e.g. a recurring activity's occurrence history.
+	 * For recurring activities this is also where the schedule actually
+	 * starts: the first occurrence is lazily created the moment the client
+	 * opens the activity.
+	 *
+	 * @param \AllCoach\Domain\Activity\Activity     $activity   The activity.
+	 * @param \AllCoach\Application\Order\OrderView  $enrollment The client's enrollment/order view.
+	 */
+	do_action( 'allcoach:activity:footer', $activity, $enrollment );
+	?>
+<?php endif; ?>
 
 <?php if ( $isActive ) : ?>
 	<?php

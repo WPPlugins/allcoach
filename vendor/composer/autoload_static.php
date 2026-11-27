@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4229de64847f94fc292132529ae0f58b
+class ComposerStaticInitAllcoachFree
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -18,8 +18,8 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'a1105708a18b76903365ca1c4aa61b02' => __DIR__ . '/..' . '/symfony/translation/Resources/functions.php',
         'a8d3953fd9959404dd22d3dfcd0a79f0' => __DIR__ . '/..' . '/google/apiclient/src/aliases.php',
         'b33e3d135e5d9e47d845c576147bda89' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
-        'ed288d96105e6a14abc6272a9f8d8e67' => __DIR__ . '/../..' . '/src/Support/helpers.php',
-        '866de04b7f4e13c1de5c166fd433fb51' => __DIR__ . '/..' . '/themegrill/themegrill-sdk/load.php',
+        'fe868075705b5bf1500ca6f9f3f80a1e' => __DIR__ . '/../..' . '/src/Support/helpers.php',
+        '1b4e06b0682fa42bd3c5c07b2cb8b66d' => __DIR__ . '/..' . '/themegrill/themegrill-sdk/load.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -78,6 +78,7 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'A' =>
         array (
             'AllCoach\\' => 9,
+            'AllCoachPro\\' => 12,
         ),
     );
 
@@ -187,6 +188,10 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
+        'AllCoachPro\\' =>
+        array (
+            0 => __DIR__ . '/../..' . '/src/Pro',
+        ),
     );
 
     public static $classMap = array (
@@ -207,6 +212,7 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'AllCoach\\API\\Controllers\\V1\\LibraryActivitiesController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/LibraryActivitiesController.php',
         'AllCoach\\API\\Controllers\\V1\\LogsController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/LogsController.php',
         'AllCoach\\API\\Controllers\\V1\\ModulesController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/ModulesController.php',
+        'AllCoach\\API\\Controllers\\V1\\NotesController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/NotesController.php',
         'AllCoach\\API\\Controllers\\V1\\OrdersController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/OrdersController.php',
         'AllCoach\\API\\Controllers\\V1\\ProgramCategoriesController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/ProgramCategoriesController.php',
         'AllCoach\\API\\Controllers\\V1\\ProgramsController' => __DIR__ . '/../..' . '/src/API/Controllers/V1/ProgramsController.php',
@@ -254,6 +260,10 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'AllCoach\\Application\\Coach\\CoachQueryService' => __DIR__ . '/../..' . '/src/Application/Coach/CoachQueryService.php',
         'AllCoach\\Application\\Coach\\CreateCoachService' => __DIR__ . '/../..' . '/src/Application/Coach/CreateCoachService.php',
         'AllCoach\\Application\\Coach\\UpdateCoachService' => __DIR__ . '/../..' . '/src/Application/Coach/UpdateCoachService.php',
+        'AllCoach\\Application\\Note\\CreateNoteService' => __DIR__ . '/../..' . '/src/Application/Note/CreateNoteService.php',
+        'AllCoach\\Application\\Note\\DeleteNoteService' => __DIR__ . '/../..' . '/src/Application/Note/DeleteNoteService.php',
+        'AllCoach\\Application\\Note\\NoteAccessPolicy' => __DIR__ . '/../..' . '/src/Application/Note/NoteAccessPolicy.php',
+        'AllCoach\\Application\\Note\\UpdateNoteService' => __DIR__ . '/../..' . '/src/Application/Note/UpdateNoteService.php',
         'AllCoach\\Application\\Order\\AbandonOrderService' => __DIR__ . '/../..' . '/src/Application/Order/AbandonOrderService.php',
         'AllCoach\\Application\\Order\\CancelOrderService' => __DIR__ . '/../..' . '/src/Application/Order/CancelOrderService.php',
         'AllCoach\\Application\\Order\\ConfirmOrderPaymentService' => __DIR__ . '/../..' . '/src/Application/Order/ConfirmOrderPaymentService.php',
@@ -342,6 +352,14 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'AllCoach\\Domain\\Enrollment\\Enrollment' => __DIR__ . '/../..' . '/src/Domain/Enrollment/Enrollment.php',
         'AllCoach\\Domain\\Enrollment\\EnrollmentRepository' => __DIR__ . '/../..' . '/src/Domain/Enrollment/EnrollmentRepository.php',
         'AllCoach\\Domain\\Enrollment\\EnrollmentStatus' => __DIR__ . '/../..' . '/src/Domain/Enrollment/EnrollmentStatus.php',
+        'AllCoach\\Domain\\Note\\Events\\NoteCreated' => __DIR__ . '/../..' . '/src/Domain/Note/Events/NoteCreated.php',
+        'AllCoach\\Domain\\Note\\Events\\NoteDeleted' => __DIR__ . '/../..' . '/src/Domain/Note/Events/NoteDeleted.php',
+        'AllCoach\\Domain\\Note\\Events\\NoteUpdated' => __DIR__ . '/../..' . '/src/Domain/Note/Events/NoteUpdated.php',
+        'AllCoach\\Domain\\Note\\Note' => __DIR__ . '/../..' . '/src/Domain/Note/Note.php',
+        'AllCoach\\Domain\\Note\\NoteAuthorType' => __DIR__ . '/../..' . '/src/Domain/Note/NoteAuthorType.php',
+        'AllCoach\\Domain\\Note\\NoteFilter' => __DIR__ . '/../..' . '/src/Domain/Note/NoteFilter.php',
+        'AllCoach\\Domain\\Note\\NoteRepository' => __DIR__ . '/../..' . '/src/Domain/Note/NoteRepository.php',
+        'AllCoach\\Domain\\Note\\NoteVisibility' => __DIR__ . '/../..' . '/src/Domain/Note/NoteVisibility.php',
         'AllCoach\\Domain\\Order\\Events\\OrderCancelled' => __DIR__ . '/../..' . '/src/Domain/Order/Events/OrderCancelled.php',
         'AllCoach\\Domain\\Order\\Events\\OrderCreated' => __DIR__ . '/../..' . '/src/Domain/Order/Events/OrderCreated.php',
         'AllCoach\\Domain\\Order\\Events\\OrderPaid' => __DIR__ . '/../..' . '/src/Domain/Order/Events/OrderPaid.php',
@@ -392,6 +410,7 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
         'AllCoach\\Infrastructure\\Database\\EnrollmentRepository' => __DIR__ . '/../..' . '/src/Infrastructure/Database/EnrollmentRepository.php',
         'AllCoach\\Infrastructure\\Database\\Migration' => __DIR__ . '/../..' . '/src/Infrastructure/Database/Migration.php',
         'AllCoach\\Infrastructure\\Database\\Migrator' => __DIR__ . '/../..' . '/src/Infrastructure/Database/Migrator.php',
+        'AllCoach\\Infrastructure\\Database\\NoteRepository' => __DIR__ . '/../..' . '/src/Infrastructure/Database/NoteRepository.php',
         'AllCoach\\Infrastructure\\Database\\OrderItemRepository' => __DIR__ . '/../..' . '/src/Infrastructure/Database/OrderItemRepository.php',
         'AllCoach\\Infrastructure\\Database\\OrderRepository' => __DIR__ . '/../..' . '/src/Infrastructure/Database/OrderRepository.php',
         'AllCoach\\Infrastructure\\Database\\SessionBookingRepository' => __DIR__ . '/../..' . '/src/Infrastructure/Database/SessionBookingRepository.php',
@@ -37337,9 +37356,9 @@ class ComposerStaticInit4229de64847f94fc292132529ae0f58b
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4229de64847f94fc292132529ae0f58b::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4229de64847f94fc292132529ae0f58b::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit4229de64847f94fc292132529ae0f58b::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitAllcoachFree::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitAllcoachFree::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitAllcoachFree::$classMap;
 
         }, null, ClassLoader::class);
     }

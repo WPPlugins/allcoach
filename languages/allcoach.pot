@@ -2,16 +2,16 @@
 # This file is distributed under the GNU General Public License v3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: AllCoach - Coaching Management & Scheduling 1.1.1\n"
+"Project-Id-Version: AllCoach - Coaching Management & Scheduling 1.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/allcoach\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-05T10:04:18+00:00\n"
+"POT-Creation-Date: 2026-11-27T13:25:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: allcoach\n"
 
 #. Plugin Name of the plugin
@@ -40,6 +40,7 @@ msgid "https://themegrill.com"
 msgstr ""
 
 #: src/Admin/AdminServiceProvider.php:50
+#: resources/build/admin.js:12
 msgid "AllCoach"
 msgstr ""
 
@@ -54,7 +55,7 @@ msgstr ""
 #: src/Infrastructure/PostTypes/Program.php:17
 #: src/Infrastructure/PostTypes/Program.php:19
 #: resources/build/admin.js:1
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Programs"
 msgstr ""
 
@@ -62,12 +63,13 @@ msgstr ""
 #: src/Admin/AdminServiceProvider.php:93
 #: resources/build/admin.js:1
 #: resources/build/admin.js:11
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Clients"
 msgstr ""
 
 #. translators: %d: Number of new clients.
 #: src/Admin/AdminServiceProvider.php:97
+#, php-format
 msgid "%d new client"
 msgid_plural "%d new clients"
 msgstr[0] ""
@@ -78,6 +80,7 @@ msgstr[1] ""
 #: resources/build/admin.js:1
 #: resources/build/admin.js:11
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Appointments"
 msgstr ""
 
@@ -91,6 +94,7 @@ msgstr ""
 
 #. translators: %d: Number of pending orders.
 #: src/Admin/AdminServiceProvider.php:129
+#, php-format
 msgid "%d pending order"
 msgid_plural "%d pending orders"
 msgstr[0] ""
@@ -99,7 +103,7 @@ msgstr[1] ""
 #: src/Admin/AdminServiceProvider.php:142
 #: src/Admin/AdminServiceProvider.php:143
 #: resources/build/admin.js:1
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Settings"
 msgstr ""
 
@@ -146,7 +150,7 @@ msgid "Enrollment ID."
 msgstr ""
 
 #: src/API/Controllers/V1/ActivitiesController.php:161
-#: src/API/Controllers/V1/OrdersController.php:920
+#: src/API/Controllers/V1/OrdersController.php:919
 #: src/API/Controllers/V1/SectionsController.php:170
 #: src/API/Controllers/V1/SessionBookingsController.php:334
 msgid "Program ID."
@@ -192,6 +196,7 @@ msgstr ""
 #: src/API/Controllers/V1/ClientsController.php:229
 #: src/API/Controllers/V1/CoachesController.php:150
 #: src/API/Controllers/V1/LibraryActivitiesController.php:180
+#: src/API/Controllers/V1/NotesController.php:297
 #: src/API/Controllers/V1/ProgramsController.php:555
 #: src/API/Controllers/V1/SessionBookingsController.php:311
 msgid "Unique identifier."
@@ -224,7 +229,8 @@ msgstr ""
 #: src/API/Controllers/V1/ActivitiesController.php:293
 #: src/API/Controllers/V1/ClientsController.php:277
 #: src/API/Controllers/V1/LibraryActivitiesController.php:232
-#: src/API/Controllers/V1/OrdersController.php:1035
+#: src/API/Controllers/V1/NotesController.php:350
+#: src/API/Controllers/V1/OrdersController.php:1034
 #: src/API/Controllers/V1/ProgramsController.php:653
 #: src/API/Controllers/V1/SessionBookingsController.php:393
 msgid "Creation date (ISO 8601)."
@@ -262,7 +268,7 @@ msgstr ""
 
 #: src/API/Controllers/V1/ActivitiesController.php:401
 #: src/API/Controllers/V1/LibraryActivitiesController.php:397
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to delete activity."
 msgstr ""
 
@@ -271,7 +277,7 @@ msgstr ""
 #: src/API/Controllers/V1/LibraryActivitiesController.php:296
 #: src/API/Controllers/V1/LibraryActivitiesController.php:355
 #: src/API/Controllers/V1/LibraryActivitiesController.php:389
-#: src/Application/Activity/CompleteActivityService.php:49
+#: src/Application/Activity/CompleteActivityService.php:50
 #: src/Frontend/Controllers/ActivityController.php:71
 #: src/Infrastructure/PostTypes/Activity.php:19
 msgid "Activity"
@@ -396,7 +402,7 @@ msgstr ""
 #: src/Application/Availability/UpdateAvailabilityService.php:27
 #: src/Infrastructure/PostTypes/Availability.php:19
 #: resources/build/admin.js:1
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Availability"
 msgstr ""
 
@@ -582,7 +588,8 @@ msgstr ""
 
 #: src/API/Controllers/V1/ClientsController.php:284
 #: src/API/Controllers/V1/LibraryActivitiesController.php:239
-#: src/API/Controllers/V1/OrdersController.php:1042
+#: src/API/Controllers/V1/NotesController.php:357
+#: src/API/Controllers/V1/OrdersController.php:1041
 #: src/API/Controllers/V1/ProgramsController.php:660
 #: src/API/Controllers/V1/SessionBookingsController.php:400
 msgid "Last update date (ISO 8601)."
@@ -723,12 +730,76 @@ msgstr ""
 
 #. translators: %s: module name
 #: src/API/Controllers/V1/ModulesController.php:139
+#, php-format
 msgid "%s activated."
 msgstr ""
 
 #. translators: %s: module name
 #: src/API/Controllers/V1/ModulesController.php:168
+#, php-format
 msgid "%s deactivated."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:44
+msgid "Appointment to list notes for."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:94
+#: src/API/Controllers/V1/NotesController.php:151
+#: resources/build/admin.js:11
+msgid "Appointment"
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:128
+#: src/API/Controllers/V1/NotesController.php:186
+#: src/API/Controllers/V1/NotesController.php:218
+msgid "Note"
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:257
+msgid "Appointment this note belongs to."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:262
+#: src/API/Controllers/V1/NotesController.php:279
+msgid "Note content (HTML allowed)."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:267
+#: src/API/Controllers/V1/NotesController.php:283
+msgid "Note visibility (coach notes only)."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:303
+msgid "Appointment ID."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:308
+msgid "Author user ID."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:314
+msgid "Author type."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:321
+msgid "Author display name."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:327
+msgid "Visibility."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:333
+msgid "Note content (HTML)."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:338
+msgid "Whether the current user may edit this note."
+msgstr ""
+
+#: src/API/Controllers/V1/NotesController.php:344
+msgid "Whether the current user authored this note."
 msgstr ""
 
 #: src/API/Controllers/V1/OrdersController.php:78
@@ -792,7 +863,7 @@ msgid "Optional notes for the order."
 msgstr ""
 
 #: src/API/Controllers/V1/OrdersController.php:288
-#: src/API/Controllers/V1/OrdersController.php:968
+#: src/API/Controllers/V1/OrdersController.php:967
 msgid "External transaction reference."
 msgstr ""
 
@@ -801,9 +872,9 @@ msgid "Order not found."
 msgstr ""
 
 #: src/API/Controllers/V1/OrdersController.php:459
-#: src/API/Controllers/V1/OrdersController.php:743
-#: src/API/Controllers/V1/OrdersController.php:777
-#: src/API/Controllers/V1/OrdersController.php:806
+#: src/API/Controllers/V1/OrdersController.php:742
+#: src/API/Controllers/V1/OrdersController.php:776
+#: src/API/Controllers/V1/OrdersController.php:805
 #: src/Application/Order/AbandonOrderService.php:29
 #: src/Application/Order/CancelOrderService.php:32
 #: src/Application/Order/ConfirmOrderPaymentService.php:32
@@ -823,154 +894,154 @@ msgid "Your cart is empty. Please add a program before checking out."
 msgstr ""
 
 #: src/API/Controllers/V1/OrdersController.php:542
-#: src/API/Controllers/V1/OrdersController.php:655
+#: src/API/Controllers/V1/OrdersController.php:654
 msgid "No payment methods are enabled. Please contact the site administrator."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:637
+#: src/API/Controllers/V1/OrdersController.php:636
 msgid "First name and last name are required."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:641
+#: src/API/Controllers/V1/OrdersController.php:640
 msgid "A valid email address is required."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:646
+#: src/API/Controllers/V1/OrdersController.php:645
 #: src/API/Controllers/V1/ProgramsController.php:113
 #: src/Frontend/Controllers/ProgramController.php:97
 #: src/Infrastructure/Cart/CartManager.php:43
 msgid "Program not found."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:650
+#: src/API/Controllers/V1/OrdersController.php:649
 #: src/Infrastructure/Cart/CartManager.php:49
 msgid "This program is not currently available."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:690
+#: src/API/Controllers/V1/OrdersController.php:689
 msgid "An account with this email already exists. Please log in to continue and complete your payment."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:695
+#: src/API/Controllers/V1/OrdersController.php:694
 msgid "Failed to create your account. Please try again."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:818
+#: src/API/Controllers/V1/OrdersController.php:817
 #: resources/build/admin.js:4
 msgid "Failed to delete order."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:861
-#: src/API/Controllers/V1/OrdersController.php:915
+#: src/API/Controllers/V1/OrdersController.php:860
+#: src/API/Controllers/V1/OrdersController.php:914
 #: src/API/Controllers/V1/SessionBookingsController.php:322
 msgid "Client user ID."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:866
+#: src/API/Controllers/V1/OrdersController.php:865
 msgid "Program ID for the order."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:871
+#: src/API/Controllers/V1/OrdersController.php:870
 msgid "Payment method."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:876
-#: src/API/Controllers/V1/OrdersController.php:956
+#: src/API/Controllers/V1/OrdersController.php:875
+#: src/API/Controllers/V1/OrdersController.php:955
 msgid "Payment amount."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:881
+#: src/API/Controllers/V1/OrdersController.php:880
 #: src/API/Controllers/V1/ProgramsController.php:474
 msgid "ISO 4217 currency code."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:886
+#: src/API/Controllers/V1/OrdersController.php:885
 msgid "Admin notes for this order."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:889
+#: src/API/Controllers/V1/OrdersController.php:888
 msgid "Initial order status."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:903
+#: src/API/Controllers/V1/OrdersController.php:902
 msgid "Order ID."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:909
+#: src/API/Controllers/V1/OrdersController.php:908
 msgid "Enrollment ID for this order."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:925
+#: src/API/Controllers/V1/OrdersController.php:924
 msgid "Client display name."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:931
+#: src/API/Controllers/V1/OrdersController.php:930
 #: src/API/Controllers/V1/ProgramsController.php:446
 #: src/API/Controllers/V1/ProgramsController.php:561
 msgid "Program title."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:937
+#: src/API/Controllers/V1/OrdersController.php:936
 msgid "Order status."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:944
+#: src/API/Controllers/V1/OrdersController.php:943
 msgid "Payment method used."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:950
+#: src/API/Controllers/V1/OrdersController.php:949
 msgid "Payment status."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:962
+#: src/API/Controllers/V1/OrdersController.php:961
 msgid "Currency code (ISO 4217)."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:974
+#: src/API/Controllers/V1/OrdersController.php:973
 msgid "Admin notes."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:979
+#: src/API/Controllers/V1/OrdersController.php:978
 msgid "Session progress for this enrollment."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:985
+#: src/API/Controllers/V1/OrdersController.php:984
 msgid "Number of sessions scheduled (not cancelled)."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:989
+#: src/API/Controllers/V1/OrdersController.php:988
 msgid "Number of sessions completed."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:993
+#: src/API/Controllers/V1/OrdersController.php:992
 msgid "Total sessions required for the program."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:997
+#: src/API/Controllers/V1/OrdersController.php:996
 msgid "Sessions yet to be scheduled."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1003
+#: src/API/Controllers/V1/OrdersController.php:1002
 msgid "Activity completion progress for this enrollment."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1009
+#: src/API/Controllers/V1/OrdersController.php:1008
 msgid "Number of activities completed."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1013
+#: src/API/Controllers/V1/OrdersController.php:1012
 msgid "Total activities in the program."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1017
+#: src/API/Controllers/V1/OrdersController.php:1016
 msgid "Completion percentage."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1021
+#: src/API/Controllers/V1/OrdersController.php:1020
 msgid "IDs of completed activities."
 msgstr ""
 
-#: src/API/Controllers/V1/OrdersController.php:1028
+#: src/API/Controllers/V1/OrdersController.php:1027
 msgid "Payment confirmation date (ISO 8601)."
 msgstr ""
 
@@ -1245,7 +1316,7 @@ msgid "Provide either template_id (library-backed) or schema (custom activity)."
 msgstr ""
 
 #: src/API/Controllers/V1/SectionsController.php:444
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to delete section."
 msgstr ""
 
@@ -1323,6 +1394,7 @@ msgstr ""
 
 #. translators: %s: Resource name
 #: src/API/RestController.php:42
+#, php-format
 msgid "%s not found."
 msgstr ""
 
@@ -1341,6 +1413,7 @@ msgstr ""
 
 #. translators: %s: Field name
 #: src/API/RestController.php:81
+#, php-format
 msgid "The %s field is required."
 msgstr ""
 
@@ -1350,6 +1423,7 @@ msgstr ""
 
 #. translators: %d: maximum items per page
 #: src/API/RestController.php:251
+#, php-format
 msgid "Maximum results per page (max %d)."
 msgstr ""
 
@@ -1361,18 +1435,18 @@ msgstr ""
 msgid "Scope under which the request is made; determines fields present in response."
 msgstr ""
 
-#: src/Application/Activity/CompleteActivityService.php:36
+#: src/Application/Activity/CompleteActivityService.php:37
 #: src/Application/Booking/BookSessionService.php:95
 msgid "Booking"
 msgstr ""
 
-#: src/Application/Activity/CompleteActivityService.php:42
+#: src/Application/Activity/CompleteActivityService.php:43
 #: src/Application/Booking/BookSessionService.php:100
 #: src/Application/Booking/BookSessionService.php:106
 msgid "This booking is not active."
 msgstr ""
 
-#: src/Application/Activity/CompleteActivityService.php:55
+#: src/Application/Activity/CompleteActivityService.php:56
 msgid "This activity does not belong to the booked program."
 msgstr ""
 
@@ -1398,11 +1472,13 @@ msgstr ""
 
 #. translators: %s: username
 #: src/Application/Auth/LostPasswordService.php:62
+#, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #. translators: %s: site name
 #: src/Application/Auth/LostPasswordService.php:67
+#, php-format
 msgid "We received a request to reset the password for your %s account."
 msgstr ""
 
@@ -1420,6 +1496,7 @@ msgstr ""
 
 #. translators: %s: site name
 #: src/Application/Auth/LostPasswordService.php:76
+#, php-format
 msgid "— The %s Team"
 msgstr ""
 
@@ -1433,6 +1510,7 @@ msgstr ""
 
 #. translators: %d: Availability ID
 #: src/Application/Availability/DeleteAvailabilityService.php:33
+#, php-format
 msgid "Failed to delete availability with ID %d"
 msgstr ""
 
@@ -1466,6 +1544,7 @@ msgstr ""
 
 #. translators: %d: expected duration in minutes
 #: src/Application/Booking/Pipes/ValidateSessionDuration.php:31
+#, php-format
 msgid "Session duration must be %d minutes."
 msgstr ""
 
@@ -1496,11 +1575,13 @@ msgstr ""
 
 #. translators: %d: Client ID
 #: src/Application/Client/DeleteClientService.php:36
+#, php-format
 msgid "Failed to delete client with ID %d"
 msgstr ""
 
 #. translators: %s: Client email
 #: src/Application/Client/UpdateClientService.php:40
+#, php-format
 msgid "Client with email %s already exists"
 msgstr ""
 
@@ -1512,7 +1593,13 @@ msgstr ""
 #: src/Core/RoleManager.php:42
 #: src/Infrastructure/Privacy/PersonalDataGdpr.php:161
 #: resources/build/admin.js:11
+#: resources/build/admin.js:12
 msgid "Coach"
+msgstr ""
+
+#: src/Application/Note/CreateNoteService.php:42
+#: src/Application/Note/UpdateNoteService.php:32
+msgid "Note content cannot be empty."
 msgstr ""
 
 #: src/Application/Order/AbandonOrderService.php:38
@@ -1559,6 +1646,7 @@ msgstr ""
 
 #. translators: %s: Entity type
 #: src/Core/Exceptions/NotFoundException.php:15
+#, php-format
 msgid "%s not found"
 msgstr ""
 
@@ -1570,184 +1658,184 @@ msgstr ""
 msgid "This will permanently delete their program enrollments, bookings, and activity data — this cannot be undone."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:220
+#: src/Core/Settings/SettingsManager.php:223
 msgid "Primary brand color used across the frontend."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:226
+#: src/Core/Settings/SettingsManager.php:229
 msgid "Button color for the frontend."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:232
+#: src/Core/Settings/SettingsManager.php:235
 msgid "Button hover color for the frontend."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:238
+#: src/Core/Settings/SettingsManager.php:241
 msgid "Default currency for programs and bookings."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:243
+#: src/Core/Settings/SettingsManager.php:246
 msgid "Enable offline payment method."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:248
+#: src/Core/Settings/SettingsManager.php:251
 msgid "Display title for offline payment."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:253
+#: src/Core/Settings/SettingsManager.php:256
 msgid "Description shown to clients for offline payment."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:258
+#: src/Core/Settings/SettingsManager.php:261
 msgid "Sender name for outgoing emails."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:263
+#: src/Core/Settings/SettingsManager.php:266
 msgid "Sender email address for outgoing emails."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:268
+#: src/Core/Settings/SettingsManager.php:271
 msgid "New booking confirmation: sent to client when a booking is received."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:273
+#: src/Core/Settings/SettingsManager.php:276
 msgid "New booking alert: sent to admin when a new booking is placed."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:278
+#: src/Core/Settings/SettingsManager.php:281
 msgid "Session cancellation notice: sent to client when a session is cancelled."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:283
+#: src/Core/Settings/SettingsManager.php:286
 msgid "24-hour reminder: sent to client 24 hours before a scheduled session."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:288
+#: src/Core/Settings/SettingsManager.php:291
 msgid "Subject for new booking confirmation."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:293
+#: src/Core/Settings/SettingsManager.php:296
 msgid "Body template for new booking confirmation."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:299
+#: src/Core/Settings/SettingsManager.php:302
 msgid "Subject for new booking alert."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:304
+#: src/Core/Settings/SettingsManager.php:307
 msgid "Body template for new booking alert."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:310
+#: src/Core/Settings/SettingsManager.php:313
 msgid "Subject for cancellation notice."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:315
+#: src/Core/Settings/SettingsManager.php:318
 msgid "Body template for cancellation notice."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:321
+#: src/Core/Settings/SettingsManager.php:324
 msgid "Subject for 24-hour session reminder."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:326
+#: src/Core/Settings/SettingsManager.php:329
 msgid "Body template for 24-hour session reminder."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:332
+#: src/Core/Settings/SettingsManager.php:335
 msgid "Order confirmed: sent to client when their payment is verified."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:337
+#: src/Core/Settings/SettingsManager.php:340
 msgid "Order cancelled: sent to client when their order is cancelled."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:342
+#: src/Core/Settings/SettingsManager.php:345
 msgid "Welcome email: sent to client when their account is created."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:347
+#: src/Core/Settings/SettingsManager.php:350
 msgid "Session booking confirmation: sent to client immediately when a session is booked."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:352
+#: src/Core/Settings/SettingsManager.php:355
 msgid "Session completed follow-up: sent to client after a session is marked as completed."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:357
+#: src/Core/Settings/SettingsManager.php:360
 msgid "Session cancelled alert: sent to admin when a session is cancelled."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:362
+#: src/Core/Settings/SettingsManager.php:365
 msgid "Subject for order confirmed notification."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:367
+#: src/Core/Settings/SettingsManager.php:370
 msgid "Body template for order confirmed notification."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:373
+#: src/Core/Settings/SettingsManager.php:376
 msgid "Subject for order cancelled notification."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:378
+#: src/Core/Settings/SettingsManager.php:381
 msgid "Body template for order cancelled notification."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:384
+#: src/Core/Settings/SettingsManager.php:387
 msgid "Subject for welcome client email."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:389
+#: src/Core/Settings/SettingsManager.php:392
 msgid "Body template for welcome client email."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:395
+#: src/Core/Settings/SettingsManager.php:398
 msgid "Subject for session booking confirmation."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:400
+#: src/Core/Settings/SettingsManager.php:403
 msgid "Body template for session booking confirmation."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:406
+#: src/Core/Settings/SettingsManager.php:409
 msgid "Subject for session completed follow-up."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:411
+#: src/Core/Settings/SettingsManager.php:414
 msgid "Body template for session completed follow-up."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:417
+#: src/Core/Settings/SettingsManager.php:420
 msgid "Subject for session cancelled alert."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:422
+#: src/Core/Settings/SettingsManager.php:425
 msgid "Body template for session cancelled alert."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:428
+#: src/Core/Settings/SettingsManager.php:431
 msgid "Auto-generate Google Meet links for session bookings."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:433
-#: resources/build/admin.js:12
+#: src/Core/Settings/SettingsManager.php:436
+#: resources/build/admin.js:13
 msgid "Help improve the plugin by sharing anonymous usage statistics. No personal data is collected and data is never shared with third parties."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:438
+#: src/Core/Settings/SettingsManager.php:441
 msgid "Require visitors to accept the privacy policy before checkout and booking."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:443
+#: src/Core/Settings/SettingsManager.php:446
 msgid "Consent checkbox label. Use {privacy_policy} to insert a link to the privacy policy page."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:448
+#: src/Core/Settings/SettingsManager.php:451
 msgid "Current privacy policy version, recorded with each consent."
 msgstr ""
 
-#: src/Core/Settings/SettingsManager.php:453
+#: src/Core/Settings/SettingsManager.php:456
 msgid "Permanently delete all AllCoach data (programs, orders, bookings, clients data and settings) when the plugin is deleted. This cannot be undone."
 msgstr ""
 
@@ -1761,6 +1849,7 @@ msgstr ""
 
 #. translators: %s: Client status
 #: src/Domain/Client/ClientStatus.php:28
+#, php-format
 msgid "Invalid client status: %s"
 msgstr ""
 
@@ -1879,21 +1968,25 @@ msgstr ""
 
 #. translators: 1: client first name, 2: program title
 #: src/Frontend/FrontendServiceProvider.php:245
+#, php-format
 msgid "Thanks, %1$s! Your enrollment for %2$s is pending payment confirmation. Check your email for payment instructions."
 msgstr ""
 
 #. translators: 1: client first name, 2: program title
 #: src/Frontend/FrontendServiceProvider.php:250
+#, php-format
 msgid "Thanks, %1$s! Your enrollment for %2$s is confirmed. You can now access your program from your dashboard."
 msgstr ""
 
 #. translators: %s: client email address
 #: src/Frontend/FrontendServiceProvider.php:255
+#, php-format
 msgid "Confirmation sent to %s. Your coach will verify payment and activate your program within 24 hours."
 msgstr ""
 
 #. translators: %s: client email address
 #: src/Frontend/FrontendServiceProvider.php:260
+#, php-format
 msgid "A confirmation email has been sent to %s."
 msgstr ""
 
@@ -1929,11 +2022,13 @@ msgstr ""
 
 #. translators: %s: Program name
 #: src/Infrastructure/Cart/CartManager.php:94
+#, php-format
 msgid "Program \"%s\" is no longer available."
 msgstr ""
 
 #. translators: %s: Program name
 #: src/Infrastructure/Cart/CartManager.php:100
+#, php-format
 msgid "Program \"%s\" is no longer active."
 msgstr ""
 
@@ -1943,6 +2038,7 @@ msgstr ""
 
 #. translators: %s: Missing key name
 #: src/Infrastructure/Google/GoogleCredentialManager.php:82
+#, php-format
 msgid "Missing required field: %s"
 msgstr ""
 
@@ -1975,12 +2071,14 @@ msgstr ""
 #. translators: %s: in-person meeting location.
 #: src/Infrastructure/Mail/Notifications/SessionBookingConfirmationNotification.php:72
 #: src/Infrastructure/Mail/Notifications/SessionReminder24hNotification.php:72
+#, php-format
 msgid "Location: %s"
 msgstr ""
 
 #. translators: %s: meeting join link.
 #: src/Infrastructure/Mail/Notifications/SessionBookingConfirmationNotification.php:80
 #: src/Infrastructure/Mail/Notifications/SessionReminder24hNotification.php:80
+#, php-format
 msgid "Join via: %s"
 msgstr ""
 
@@ -1994,22 +2092,25 @@ msgstr ""
 
 #. translators: %s: payment method ID
 #: src/Infrastructure/Payment/PaymentGatewayRegistry.php:44
+#, php-format
 msgid "No payment gateway found for method: %s"
 msgstr ""
 
 #. translators: 1: week number, 2: day number
 #: src/Infrastructure/Persistence/ActivityRepository.php:119
+#, php-format
 msgid "Week %1$d – Day %2$d"
 msgstr ""
 
 #. translators: %s: timezone
 #: src/Infrastructure/Persistence/AvailabilityRepository.php:72
 #: src/Infrastructure/Persistence/AvailabilityRepository.php:109
+#, php-format
 msgid "Availability (%s)"
 msgstr ""
 
 #: src/Infrastructure/PostTypes/Activity.php:18
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Activities"
 msgstr ""
 
@@ -2018,11 +2119,12 @@ msgid "Add New Activity"
 msgstr ""
 
 #: src/Infrastructure/PostTypes/Activity.php:21
+#: resources/build/admin.js:13
 msgid "Edit Activity"
 msgstr ""
 
 #: src/Infrastructure/PostTypes/Activity.php:22
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "No activities found"
 msgstr ""
 
@@ -2043,6 +2145,7 @@ msgstr ""
 #: src/Infrastructure/PostTypes/Availability.php:21
 #: src/Infrastructure/PostTypes/Program.php:20
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Add New"
 msgstr ""
 
@@ -2156,7 +2259,7 @@ msgid "No sections found in trash"
 msgstr ""
 
 #: src/Infrastructure/PostTypes/Session.php:17
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Sessions"
 msgstr ""
 
@@ -2173,7 +2276,7 @@ msgid "Edit Session"
 msgstr ""
 
 #: src/Infrastructure/PostTypes/Session.php:21
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "No sessions found"
 msgstr ""
 
@@ -2182,7 +2285,7 @@ msgid "No sessions found in trash"
 msgstr ""
 
 #: src/Infrastructure/Privacy/ConsentPolicy.php:51
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "I agree to the {privacy_policy}."
 msgstr ""
 
@@ -2256,17 +2359,17 @@ msgstr ""
 
 #: src/Infrastructure/Privacy/PersonalDataGdpr.php:170
 #: resources/build/admin.js:11
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Date"
 msgstr ""
 
 #: src/Infrastructure/Privacy/PersonalDataGdpr.php:172
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Meeting Type"
 msgstr ""
 
 #: src/Infrastructure/Privacy/PersonalDataGdpr.php:173
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Location"
 msgstr ""
 
@@ -2279,7 +2382,7 @@ msgstr ""
 #: resources/build/admin.js:6
 #: resources/build/admin.js:9
 #: resources/build/admin.js:11
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Completed"
 msgstr ""
 
@@ -2311,6 +2414,7 @@ msgstr ""
 #. translators: 1: week number 2: day number
 #: src/Infrastructure/Seeders/SampleDataSeeder.php:180
 #: src/Infrastructure/Seeders/SampleDataSeeder.php:197
+#, php-format
 msgid "Week %1$d - Day %2$d"
 msgstr ""
 
@@ -2517,6 +2621,7 @@ msgstr ""
 
 #. translators: %d: order ID
 #: src/Modules/PayPal/PayPalPaymentGateway.php:77
+#, php-format
 msgid "AllCoach Order #%d"
 msgstr ""
 
@@ -2542,6 +2647,7 @@ msgstr ""
 
 #. translators: 1: Minimum PHP version 2: Current PHP version
 #: src/Plugin.php:57
+#, php-format
 msgid "All Coach requires PHP %1$s or higher. You are running PHP %2$s."
 msgstr ""
 
@@ -2552,6 +2658,7 @@ msgstr ""
 
 #. translators: 1: Minimum WP version 2: Current WP version
 #: src/Plugin.php:71
+#, php-format
 msgid "All Coach requires WordPress %1$s or higher. You are running WordPress %2$s."
 msgstr ""
 
@@ -2602,7 +2709,7 @@ msgid "Google Meet / Calendar"
 msgstr ""
 
 #: resources/build/admin.js:1
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Advanced"
 msgstr ""
 
@@ -2629,7 +2736,7 @@ msgstr ""
 
 #: resources/build/admin.js:1
 #: resources/build/admin.js:4
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Free"
 msgstr ""
 
@@ -2639,6 +2746,7 @@ msgstr ""
 
 #. translators: %s: comma-separated list of required plugins/features
 #: resources/build/admin.js:2
+#, js-format
 msgid "Requires %s"
 msgstr ""
 
@@ -2659,7 +2767,7 @@ msgid "selected"
 msgstr ""
 
 #: resources/build/admin.js:2
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Untitled Program"
 msgstr ""
 
@@ -2680,7 +2788,7 @@ msgid "Category created."
 msgstr ""
 
 #: resources/build/admin.js:2
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to create category."
 msgstr ""
 
@@ -2710,6 +2818,7 @@ msgstr ""
 
 #. translators: %d: number of programs updated
 #: resources/build/admin.js:3
+#, js-format
 msgid "%d program(s) updated."
 msgstr ""
 
@@ -2718,6 +2827,7 @@ msgstr ""
 #: resources/build/admin.js:6
 #: resources/build/admin.js:8
 #: resources/build/admin.js:11
+#, js-format
 msgid "%1$d succeeded, %2$d failed."
 msgstr ""
 
@@ -2730,7 +2840,7 @@ msgstr ""
 
 #: resources/build/admin.js:4
 #: resources/build/admin.js:6
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Active"
 msgstr ""
 
@@ -2744,6 +2854,7 @@ msgstr ""
 
 #: resources/build/admin.js:4
 #: resources/build/admin.js:8
+#: resources/build/admin.js:13
 msgid "Edit"
 msgstr ""
 
@@ -2752,6 +2863,7 @@ msgstr ""
 #: resources/build/admin.js:8
 #: resources/build/admin.js:9
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Delete"
 msgstr ""
 
@@ -2802,6 +2914,7 @@ msgstr ""
 
 #: resources/build/admin.js:4
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Save"
 msgstr ""
 
@@ -2811,6 +2924,7 @@ msgstr ""
 #: resources/build/admin.js:9
 #: resources/build/admin.js:11
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Cancel"
 msgstr ""
 
@@ -2845,6 +2959,7 @@ msgstr ""
 #: resources/build/admin.js:4
 #: resources/build/admin.js:6
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Pending"
 msgstr ""
 
@@ -2858,6 +2973,7 @@ msgstr ""
 #: resources/build/admin.js:9
 #: resources/build/admin.js:11
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Cancelled"
 msgstr ""
 
@@ -2867,6 +2983,7 @@ msgstr ""
 
 #: resources/build/admin.js:4
 #: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Paid"
 msgstr ""
 
@@ -2912,12 +3029,13 @@ msgstr ""
 
 #. translators: %d: number of orders updated
 #: resources/build/admin.js:5
+#, js-format
 msgid "%d order(s) updated."
 msgstr ""
 
 #: resources/build/admin.js:6
 #: resources/build/admin.js:11
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "View"
 msgstr ""
 
@@ -2966,7 +3084,7 @@ msgid "Offline / Manual"
 msgstr ""
 
 #: resources/build/admin.js:6
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Amount"
 msgstr ""
 
@@ -3033,16 +3151,17 @@ msgid "Delete Orders"
 msgstr ""
 
 #: resources/build/admin.js:6
+#: resources/build/admin.js:12
 msgid "Confirm"
 msgstr ""
 
 #: resources/build/admin.js:6
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Upcoming"
 msgstr ""
 
 #: resources/build/admin.js:6
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "No-show"
 msgstr ""
 
@@ -3123,6 +3242,7 @@ msgstr ""
 
 #. translators: %d: number of clients deleted
 #: resources/build/admin.js:7
+#, js-format
 msgid "%d client(s) deleted."
 msgstr ""
 
@@ -3131,7 +3251,7 @@ msgid "ID"
 msgstr ""
 
 #: resources/build/admin.js:8
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Name"
 msgstr ""
 
@@ -3177,6 +3297,7 @@ msgstr ""
 
 #. translators: %d: number of clients to delete
 #: resources/build/admin.js:9
+#, js-format
 msgid "Are you sure you want to delete %d client(s)? This action cannot be undone."
 msgstr ""
 
@@ -3216,6 +3337,7 @@ msgstr ""
 
 #. translators: %d: number of appointments updated
 #: resources/build/admin.js:10
+#, js-format
 msgid "%d appointment(s) updated."
 msgstr ""
 
@@ -3292,10 +3414,6 @@ msgid "Create Appointment"
 msgstr ""
 
 #: resources/build/admin.js:11
-msgid "Appointment"
-msgstr ""
-
-#: resources/build/admin.js:11
 msgid "Created at:"
 msgstr ""
 
@@ -3333,7 +3451,7 @@ msgid "Day"
 msgstr ""
 
 #: resources/build/admin.js:11
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Week"
 msgstr ""
 
@@ -3393,6 +3511,7 @@ msgstr ""
 
 #. translators: %s is the previous-period value.
 #: resources/build/admin.js:12
+#, js-format
 msgid "vs. %s last period"
 msgstr ""
 
@@ -3449,11 +3568,96 @@ msgid "Print"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Styling settings saved."
+msgid "Use this file"
 msgstr ""
 
 #: resources/build/admin.js:12
+msgid "View full size"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Replace"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Remove"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Reset"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "White Label settings saved."
+msgstr ""
+
+#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to save settings."
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "White Label"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Branding"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Brand name"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Logo"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Shown in the admin header. Recommended height ~30px."
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Select a logo"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Menu icon"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Shown in the wp-admin sidebar menu. SVG uploads require SVG support enabled on this site."
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Select a menu icon"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Hide version badge"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Hides the version number shown in the admin header."
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Roles"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Rename the Coach and Client roles shown throughout wp-admin."
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Coach role name"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Client role name"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Styling settings saved."
 msgstr ""
 
 #: resources/build/admin.js:12
@@ -3709,6 +3913,14 @@ msgid "total"
 msgstr ""
 
 #: resources/build/admin.js:12
+msgid "AllCoach Pro Required"
+msgstr ""
+
+#: resources/build/admin.js:12
+msgid "Licensing is a Pro feature. Upgrade to AllCoach Pro to manage your license key."
+msgstr ""
+
+#: resources/build/admin.js:12
 msgid "Google account connected successfully."
 msgstr ""
 
@@ -3754,10 +3966,6 @@ msgstr ""
 
 #: resources/build/admin.js:12
 msgid "and drop it below."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Remove"
 msgstr ""
 
 #: resources/build/admin.js:12
@@ -3957,761 +4165,897 @@ msgid "Coach / Admin"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Availability saved."
+msgid "Link"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Failed to save availability. Please try again."
+msgid "Paste a link…"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Time zone"
+msgid "Remove link"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Weekly hours"
+msgid "Apply"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "START"
+msgid "Bold"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "END"
+msgid "Italic"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Unavailable"
+msgid "Underline"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Advanced settings saved."
+msgid "Strikethrough"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Send anonymous usage data"
+msgid "Align left"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Require privacy consent"
+msgid "Align center"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Require visitors to accept the privacy policy before checkout and booking. The link points to your WordPress privacy policy page (Settings → Privacy)."
+msgid "Align right"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Consent text"
+msgid "Bullet list"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Use {privacy_policy} to insert a link to the privacy policy page."
+msgid "Numbered list"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Privacy policy version"
+msgid "Smart Tags"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Recorded with each consent. Bump this when your policy changes."
+msgid "Contract saved."
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Delete all data on uninstall"
+msgid "Failed to save contract."
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "When enabled, deleting the plugin permanently removes all AllCoach data — programs, orders, enrollments, bookings, activity data, client records and settings. Disabled by default so your data is kept if you deactivate or reinstall."
+msgid "Contract deleted."
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Warning: this cannot be undone. All data will be erased the moment the plugin is deleted from the Plugins screen."
+msgid "Failed to delete contract."
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "No answer provided"
+msgid "Contracts"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "of"
+msgid "No templates yet"
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "answered"
+msgid "Create one to reuse across your programs."
 msgstr ""
 
 #: resources/build/admin.js:12
-msgid "Question"
+#: resources/build/admin.js:13
+msgid "Untitled"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Short answer"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Long answer"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Multiple choice"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Checkbox"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "File upload"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Client Response"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Submitted by"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "at"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Not started"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "View responses"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "No responses yet"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "No response data available."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "sessions completed"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "activities completed"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "This program has no sessions for this client yet."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "min"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "This program has no activities for this client yet."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Joined"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Edit client"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "No programs enrolled"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "This client hasn't been enrolled in any program yet."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Type \"/\" for commands"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Use this file"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "View full size"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Replace"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add Audio"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Click to select from media library"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Required?"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Question…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Option…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add option"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Checkboxes"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Date picker…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "File Upload"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "File upload zone"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Allowed file types"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid ".pdf, .docx, image/*"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add Image"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Long Answer"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Long answer…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Single Choice"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Short Answer"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Short answer…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add Video"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Content"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Text"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Plain text paragraph."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Heading 1"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Large section heading."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Heading 2"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Medium section heading."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Heading 3"
-msgstr ""
+#. translators: %d is how many signatures were collected with this template.
+#: resources/build/admin.js:13
+#, js-format
+msgid "%d signature"
+msgid_plural "%d signatures"
+msgstr[0] ""
+msgstr[1] ""
 
-#: resources/build/admin.js:12
-msgid "Small section heading."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Bullet List"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Unordered list."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Numbered List"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Ordered list with numbering."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Quote"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Highlighted quote block."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Separator"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Horizontal divider line."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Input Elements"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Single line text field."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Multi-line text area."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Single select with options."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Multi-select with options."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Date picker field."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Media Elements"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Image"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Upload or embed an image."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Audio"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Embed an audio file."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Video"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Embed a video."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add a block"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "No results"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Activity saved."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to save activity."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Activity title…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Saving…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Save Activity"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Untitled Activity"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Delete activity?"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "This will permanently delete the activity. This action cannot be undone."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add Activity"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Delete section?"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "This will permanently delete the section and all its activities. This action cannot be undone."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Sections reordered."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to reorder sections."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Activities reordered."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to reorder activities."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Section added."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to add section."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to add activity."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Activity deleted."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Section renamed."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Failed to rename section."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Section deleted."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Section name…"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Add Section"
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "No activities yet"
+#: resources/build/admin.js:13
+msgid "edited"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Organise your program into sections and add activities for clients to complete."
-msgstr ""
-
-#: resources/build/admin.js:12
-msgid "Google Meet"
+#: resources/build/admin.js:13
+msgid "Editing"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Custom URL"
+#: resources/build/admin.js:13
+msgid "New template"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Face to Face"
+#: resources/build/admin.js:13
+msgid "Template name"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Session saved."
+#: resources/build/admin.js:13
+msgid "Coaching agreement"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Failed to save session."
+#: resources/build/admin.js:13
+msgid "Save template"
 msgstr ""
 
-#: resources/build/admin.js:12
-msgid "Add 1-on-1 Session"
+#: resources/build/admin.js:13
+msgid "Preview"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Close"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
+msgid "Delete contract template?"
+msgstr ""
+
+#: resources/build/admin.js:13
+#, js-format
+msgid "\"%s\" will be permanently deleted. This cannot be undone."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Previewing as client — sample data shown below"
+msgstr ""
+
+#: resources/build/admin.js:13
+#, js-format
+msgid "Between %1$s (Coach) & %2$s · %3$s"
+msgstr ""
+
+#: resources/build/admin.js:13
+#, js-format
+msgid "This is exactly what %s will see and sign during checkout — smart tags shown filled in with sample data."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Availability saved."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to save availability. Please try again."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Time zone"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Weekly hours"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "START"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "END"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Unavailable"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Advanced settings saved."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Send anonymous usage data"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Require privacy consent"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Require visitors to accept the privacy policy before checkout and booking. The link points to your WordPress privacy policy page (Settings → Privacy)."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Consent text"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Use {privacy_policy} to insert a link to the privacy policy page."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Privacy policy version"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Recorded with each consent. Bump this when your policy changes."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Delete all data on uninstall"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "When enabled, deleting the plugin permanently removes all AllCoach data — programs, orders, enrollments, bookings, activity data, client records and settings. Disabled by default so your data is kept if you deactivate or reinstall."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Warning: this cannot be undone. All data will be erased the moment the plugin is deleted from the Plugins screen."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No answer provided"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "of"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "answered"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Question"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Short answer"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Long answer"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Multiple choice"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Checkbox"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "File upload"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Client Response"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Submitted by"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "at"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Not started"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "View responses"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No responses yet"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No response data available."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "sessions completed"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "activities completed"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "This program has no sessions for this client yet."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "min"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "This program has no activities for this client yet."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Joined"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Edit client"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No programs enrolled"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "This client hasn't been enrolled in any program yet."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Type \"/\" for commands"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add Audio"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Click to select from media library"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Required?"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Question…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Option…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add option"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Checkboxes"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Date picker…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "File Upload"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "File upload zone"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Allowed file types"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid ".pdf, .docx, image/*"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add Image"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Long Answer"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Long answer…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Single Choice"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Short Answer"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Short answer…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add Video"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Content"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Text"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Plain text paragraph."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Heading 1"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Large section heading."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Heading 2"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Medium section heading."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Heading 3"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Small section heading."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Bullet List"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Unordered list."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Numbered List"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Ordered list with numbering."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Quote"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Highlighted quote block."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Separator"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Horizontal divider line."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Input Elements"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Single line text field."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Multi-line text area."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Single select with options."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Multi-select with options."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Date picker field."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Media Elements"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Image"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Upload or embed an image."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Audio"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Embed an audio file."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Video"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Embed a video."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add a block"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No results"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Activity saved."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to save activity."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Activity title…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Saving…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Save Activity"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Untitled Activity"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Delete activity?"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "This will permanently delete the activity. This action cannot be undone."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add Activity"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Delete section?"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "This will permanently delete the section and all its activities. This action cannot be undone."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Sections reordered."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to reorder sections."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Activities reordered."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to reorder activities."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Section added."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to add section."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to add activity."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Activity deleted."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Section renamed."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to rename section."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Section deleted."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Section name…"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add Section"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "No activities yet"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Organise your program into sections and add activities for clients to complete."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Google Meet"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Custom URL"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Face to Face"
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Session saved."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Failed to save session."
+msgstr ""
+
+#: resources/build/admin.js:13
+msgid "Add 1-on-1 Session"
+msgstr ""
+
+#: resources/build/admin.js:13
 msgid "Number of appointments is required."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Must be a whole number of at least 1."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Number of appointments"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Total sessions included in this program package."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Custom duration is required."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Must be at least 1 minute."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Duration"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Length of each individual session."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Custom"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "How clients will meet the coach for this session."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Meeting URL is required."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Meeting URL"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Link clients will use to join (Zoom, Teams, etc)."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Location is required."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Address or instructions for the in-person meeting."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Save Session"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Session removed."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to remove session."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Meeting"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Edit session"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Delete session"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Delete session?"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "This will remove the session from this program."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Deleting..."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "No session added yet"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Define duration and number of appointments."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Add Session"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "General"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Category"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Organize this program under a category."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Search categories…"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Add more…"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "No categories found."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Limit spots"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Max number of clients who can enrol. Use 0 for unlimited."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Pricing"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Price type"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Set whether this program is free or paid."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Users need to register to enrol in this program."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Price clients will pay to enrol."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "New Category"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Name is required."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "e.g. Strength Training"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Creating…"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Create"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Program updated."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to update program."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Checkout link copied to clipboard"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Failed to copy checkout link"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Copy Checkout Link"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Sends clients directly to checkout for this program"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Checkout link will be generated once the program is published"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Save Draft"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Update"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Publish"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Buy URL"
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Copy buy URL to clipboard."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Buy URL will be generated once the program is published."
 msgstr ""
 
-#: resources/build/admin.js:12
+#: resources/build/admin.js:13
 msgid "Program Builder"
 msgstr ""

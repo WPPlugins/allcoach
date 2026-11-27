@@ -547,8 +547,7 @@ class OrdersController extends RestController {
 		}
 
 		$paymentMethod = (string) ( $request->get_param( 'payment_method' ) ?? ( $this->getPaymentMethods()[0] ?? 'offline' ) );
-		$notes         = $request->get_param( 'notes' ) ?? null;
-		$orders        = [];
+
 		/**
 		 * Lets addons block checkout with validation errors before any order is
 		 * created (e.g. Pro Contracts requiring a signed agreement). Return one

@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
-        'name' => 'allcoach/allcoach',
-        'pretty_version' => '1.1.1',
-        'version' => '1.1.1.0',
-        'reference' => '508bf020498da9f806a0e6e858e527a12eee65d4',
+        'name' => 'allcoach/allcoach-pro',
+        'pretty_version' => 'dev-5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
+        'version' => 'dev-5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
+        'reference' => '5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => false,
     ),
     'versions' => array(
-        'allcoach/allcoach' => array(
-            'pretty_version' => '1.1.1',
-            'version' => '1.1.1.0',
-            'reference' => '508bf020498da9f806a0e6e858e527a12eee65d4',
+        'allcoach/allcoach-pro' => array(
+            'pretty_version' => 'dev-5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
+            'version' => 'dev-5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
+            'reference' => '5edb4143c1c8b79b019e7ef17543bf5ceb4cb082',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -316,7 +316,7 @@
         'themegrill/themegrill-sdk' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '2787bc7bcd0c5d6bf470c986682fd74b390d34c3',
+            'reference' => '31d32cd3b64d69e94cc27119ea4cbafcc6e3a4b3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../themegrill/themegrill-sdk',
             'aliases' => array(

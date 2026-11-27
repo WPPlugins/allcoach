@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use AllCoach\Core\Events\EventDispatcher;
 use AllCoach\Core\Exceptions\NotFoundException;
 use AllCoach\Core\Exceptions\ValidationException;
+use AllCoach\Domain\Activity\Activity;
 use AllCoach\Domain\Activity\ActivityCompletion;
 use AllCoach\Domain\Activity\ActivityCompletionRepository;
 use AllCoach\Domain\Activity\ActivityRepository;
@@ -56,6 +57,15 @@ class CompleteActivityService {
 				]
 			);
 		}
+
+		/**
+		 * Fires after activity completion has been validated, before it is saved.
+		 *
+		 * @param ActivityCompletionDTO $dto
+		 * @param Activity $activity
+		 * @param \AllCoach\Domain\Enrollment\Enrollment $enrollment
+		 */
+		do_action( 'allcoach:activity:before_complete', $dto, $activity, $enrollment );
 
 		$existing = $this->completionRepository->findByClientAndActivity(
 			$enrollment->getUserId(),

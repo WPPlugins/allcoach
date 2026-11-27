@@ -201,11 +201,14 @@ class ProgramController extends BaseController {
 					$responseData = $completion ? $completion->getResponseData() : [];
 
 					/**
-					 * Filters whether the activity is considered completed for this enrollment.
+					 * Filters whether the activity page shows as "Completed" (locking
+					 * the form). Recurring activities override this — completing one
+					 * occurrence shouldn't lock out further submissions while the rule
+					 * still has occurrences left.
 					 *
-					 * @param bool                                  $isCompleted Whether the activity is completed.
-					 * @param \AllCoach\Domain\Activity\Activity    $activity    Activity domain object.
-					 * @param \AllCoach\Application\Order\OrderView $enrollment Enrollment/order view.
+					 * @param bool                                   $isCompleted
+					 * @param \AllCoach\Domain\Activity\Activity     $activity
+					 * @param \AllCoach\Application\Order\OrderView  $enrollment
 					 */
 					$isCompleted = apply_filters( 'allcoach:activity:is_completed', $isCompleted, $activity, $enrollment );
 				}

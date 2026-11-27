@@ -26,9 +26,9 @@ $total        = $progress['total'] ?? 0;
 $percent      = $total > 0 ? round( ( $completed / $total ) * 100 ) : 0;
 $hasRemaining = ( $progress['remaining'] ?? 0 ) > 0;
 
-$actCompleted     = $activityProgress['completed'] ?? 0;
-$actTotal         = $activityProgress['total'] ?? count( $activities );
-$completedActIds  = $activityProgress['completed_activity_ids'] ?? [];
+$actCompleted    = $activityProgress['completed'] ?? 0;
+$actTotal        = $activityProgress['total'] ?? count( $activities );
+$completedActIds = $activityProgress['completed_activity_ids'] ?? [];
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab state
 $activeTab = isset( $_GET['tab'] ) && $_GET['tab'] === 'activities' ? 'activities' : 'sessions';
@@ -226,11 +226,14 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 
 				if ( $isActivityCompleted && $enrollment ) {
 					/**
-					 * Filters whether an activity row is considered completed.
+					 * Filters whether an activity row shows as "Completed". Recurring
+					 * activities override this — completing one occurrence shouldn't
+					 * lock the row as done while the rule still has occurrences left,
+					 * so the client can keep filling it in each cycle.
 					 *
-					 * @param bool                                  $isActivityCompleted Whether the activity is completed.
-					 * @param \AllCoach\Domain\Activity\Activity    $activity            Activity domain object.
-					 * @param \AllCoach\Application\Order\OrderView $enrollment          Enrollment/order view.
+					 * @param bool                                   $isActivityCompleted
+					 * @param \AllCoach\Domain\Activity\Activity     $activity
+					 * @param \AllCoach\Application\Order\OrderView  $enrollment
 					 */
 					$isActivityCompleted = apply_filters( 'allcoach:activity:is_completed', $isActivityCompleted, $activity, $enrollment );
 				}
@@ -257,10 +260,11 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 							<?php echo esc_html( $weekLabel ); ?>
 							<?php
 							/**
-							 * Fires after the week label in an activity row.
+							 * Fires after the week label in an activity row, so addons can
+							 * append extra schedule info (e.g. recurring-rule badge).
 							 *
 							 * @param \AllCoach\Domain\Activity\Activity     $activity   The activity.
-							 * @param \AllCoach\Application\Order\OrderView  $enrollment The enrollment/order view.
+							 * @param \AllCoach\Application\Order\OrderView $enrollment The client's enrollment/order view for this program.
 							 */
 							do_action( 'allcoach:activity:row_meta', $activity, $enrollment );
 							?>
@@ -270,11 +274,13 @@ $programUrl = $routerUrl( 'programs', $program->getId() );
 					$statusPill = null;
 					if ( ! $isActivityCompleted ) {
 						/**
-						 * Filters the status pill for an incomplete activity row.
+						 * Filters the status pill shown for a not-yet-completed activity
+						 * row, so addons can override the default "Not started" label —
+						 * e.g. a recurring activity that already has an ongoing occurrence.
 						 *
-						 * @param array{class: string, label: string}|null $statusPill Custom pill, or null for the default.
+						 * @param array{class: string, label: string}|null $statusPill Null keeps the default "Not started" pill.
 						 * @param \AllCoach\Domain\Activity\Activity        $activity   The activity.
-						 * @param \AllCoach\Application\Order\OrderView     $enrollment The enrollment/order view.
+						 * @param \AllCoach\Application\Order\OrderView     $enrollment The client's enrollment/order view for this program.
 						 */
 						$statusPill = apply_filters( 'allcoach:activity:status_pill', null, $activity, $enrollment );
 					}
